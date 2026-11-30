@@ -5,8 +5,11 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	resourcev1 "k8s.io/api/resource/v1"
 
 	"github.com/johnahull/k8s-dra-inspect/internal/model"
 	"github.com/johnahull/k8s-dra-inspect/internal/render"
@@ -32,6 +35,50 @@ func driverLabel(driver string) string {
 type groupKey struct{ node, numa, root string }
 
 type entry struct{ driver, name, hw string }
+
+func hasAttribute(dev resourcev1.Device, driver, name string) bool {
+	for _, key := range []string{"resource.kubernetes.io/" + name, driver + "/" + name, name} {
+		if _, ok := dev.Attributes[resourcev1.QualifiedName(key)]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+func partitionCount(dev resourcev1.Device, driver string) (string, bool) {
+	capacity, ok := publishedCapacity(dev, driver, driver+"/partitions")
+	if !ok || capacity.Value.Sign() <= 0 {
+		return "", false
+	}
+	value, ok := capacity.Value.AsInt64()
+	if !ok || value <= 0 {
+		return "", false
+	}
+	return strconv.FormatInt(value, 10), true
+}
+
+func partitionMetadata(dev resourcev1.Device, driver string) string {
+	var fields []string
+	if hasAttribute(dev, driver, "partitionProfile") {
+		if profile, ok := model.AttrString(dev, driver, "partitionProfile"); ok && profile != "" {
+			fields = append(fields, "profile="+profile)
+		}
+	} else {
+		if compute, ok := model.AttrString(dev, driver, "computePartition"); ok && compute != "" {
+			fields = append(fields, "computePartition="+compute)
+		}
+		if memory, ok := model.AttrString(dev, driver, "memoryPartition"); ok && memory != "" {
+			fields = append(fields, "memoryPartition="+memory)
+		}
+	}
+	if partitions, ok := partitionCount(dev, driver); ok {
+		fields = append(fields, "partitions="+partitions)
+	}
+	if len(fields) == 0 {
+		return ""
+	}
+	return " [" + strings.Join(fields, ", ") + "]"
+}
 
 // leaf is one PCIe-root set: its devices (or, compact, per-label counts).
 type leaf struct {
@@ -90,7 +137,7 @@ func Topology(p *render.Printer, snap model.Snapshot, results []model.Result) {
 			node := model.DeviceNode(s, d).String()
 			top, _ := model.TopologyOf(d, s.Spec.Driver)
 			k := groupKey{node, strings.Join(top.NUMA.Values, ","), strings.Join(top.PCIeRoot.Values, ",")}
-			idx[k] = append(idx[k], entry{s.Spec.Driver, d.Name, hardware(d, s.Spec.Driver)})
+			idx[k] = append(idx[k], entry{s.Spec.Driver, d.Name, hardware(d, s.Spec.Driver) + partitionMetadata(d, s.Spec.Driver)})
 			if owners[node] == nil {
 				owners[node] = map[string]map[string]bool{}
 			}
