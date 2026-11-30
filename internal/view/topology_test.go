@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	resourcev1 "k8s.io/api/resource/v1"
+	"k8s.io/apimachinery/pkg/api/resource"
 
 	"github.com/johnahull/k8s-dra-inspect/internal/inspect"
 	"github.com/johnahull/k8s-dra-inspect/internal/model"
@@ -49,6 +50,125 @@ func TestTopologyCompactCountsOnly(t *testing.T) {
 	}
 	if strings.Contains(got, "gpu-vfio") || strings.Contains(got, "cpudevnuma") {
 		t.Errorf("compact must not list devices:\n%s", got)
+	}
+	if strings.Contains(got, "partition") || strings.Contains(got, "partitions=") {
+		t.Errorf("compact must not list partition metadata:\n%s", got)
+	}
+}
+
+func partitionDev(name, profile, compute, memory, partitions string) resourcev1.Device {
+	d := devWith(name, []int64{0}, "pci0000:00")
+	if profile != "" {
+		d.Attributes["partitionProfile"] = resourcev1.DeviceAttribute{StringValue: strp(profile)}
+	}
+	if compute != "" {
+		d.Attributes["computePartition"] = resourcev1.DeviceAttribute{StringValue: strp(compute)}
+	}
+	if memory != "" {
+		d.Attributes["memoryPartition"] = resourcev1.DeviceAttribute{StringValue: strp(memory)}
+	}
+	if partitions != "" {
+		d.Capacity = map[resourcev1.QualifiedName]resourcev1.DeviceCapacity{
+			"d.example.com/partitions": {Value: resource.MustParse(partitions)},
+		}
+	}
+	return d
+}
+
+func TestTopologyShowsPublishedPartitionMetadata(t *testing.T) {
+	snap := oneSliceSnap(
+		partitionDev("cpx", "", "cpx", "nps1", "8"),
+		partitionDev("dpx", "", "dpx", "nps2", "2"),
+		partitionDev("qpx", "", "qpx", "nps1", "4"),
+		partitionDev("spx", "spx_nps1", "", "", "1"),
+	)
+	got := topoOut(t, snap, false)
+	for _, want := range []string{
+		"cpx [computePartition=cpx, memoryPartition=nps1, partitions=8]",
+		"dpx [computePartition=dpx, memoryPartition=nps2, partitions=2]",
+		"qpx [computePartition=qpx, memoryPartition=nps1, partitions=4]",
+		"spx [profile=spx_nps1, partitions=1]",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in:\n%s", want, got)
+		}
+	}
+}
+
+func TestTopologyDoesNotInferPartitionCount(t *testing.T) {
+	snap := oneSliceSnap(partitionDev("cpx", "cpx_nps1", "", "", ""))
+	got := topoOut(t, snap, false)
+	if !strings.Contains(got, "cpx [profile=cpx_nps1]") {
+		t.Errorf("published profile missing:\n%s", got)
+	}
+	if strings.Contains(got, "partitions=") {
+		t.Errorf("partition count was inferred from profile:\n%s", got)
+	}
+}
+
+func TestTopologyIgnoresMalformedPartitionMetadata(t *testing.T) {
+	snap := oneSliceSnap(devWith("gpu", []int64{0}, "pci0000:00"))
+	bad := int64(8)
+	snap.ResourceSlices[0].Spec.Devices[0].Attributes["partitionProfile"] = resourcev1.DeviceAttribute{IntValue: &bad}
+	got := topoOut(t, snap, false)
+	if strings.Contains(got, "profile=") || strings.Contains(got, "partitions=") {
+		t.Errorf("malformed partition metadata should be omitted:\n%s", got)
+	}
+}
+
+func TestTopologyDoesNotFallBackFromMalformedProfile(t *testing.T) {
+	d := partitionDev("cpx", "", "cpx", "nps1", "8")
+	bad := int64(8)
+	d.Attributes["partitionProfile"] = resourcev1.DeviceAttribute{IntValue: &bad}
+	got := topoOut(t, oneSliceSnap(d), false)
+	if strings.Contains(got, "computePartition=") || strings.Contains(got, "memoryPartition=") {
+		t.Errorf("malformed profile fell back to lower-priority attributes:\n%s", got)
+	}
+	if !strings.Contains(got, "cpx [partitions=8]") {
+		t.Errorf("valid capacity was lost with malformed profile:\n%s", got)
+	}
+}
+
+func TestTopologyReadsBarePartitionCapacity(t *testing.T) {
+	d := devWith("gpu", []int64{0}, "pci0000:00")
+	d.Capacity = map[resourcev1.QualifiedName]resourcev1.DeviceCapacity{
+		"partitions": {Value: resource.MustParse("8")},
+	}
+	got := topoOut(t, oneSliceSnap(d), false)
+	if !strings.Contains(got, "gpu [partitions=8]") {
+		t.Errorf("bare partition capacity missing:\n%s", got)
+	}
+}
+
+func TestTopologyOmitsInvalidPartitionCapacity(t *testing.T) {
+	quantities := []resource.Quantity{
+		{},
+		resource.MustParse("0"),
+		resource.MustParse("-1"),
+		resource.MustParse("1.5"),
+	}
+	for _, quantity := range quantities {
+		d := devWith("gpu", []int64{0}, "pci0000:00")
+		d.Capacity = map[resourcev1.QualifiedName]resourcev1.DeviceCapacity{
+			"partitions": {Value: quantity},
+		}
+		got := topoOut(t, oneSliceSnap(d), false)
+		if strings.Contains(got, "partitions=") {
+			t.Errorf("invalid partition capacity rendered for %q:\n%s", quantity.String(), got)
+		}
+	}
+}
+
+func TestTopologyUsesCurrentGenerationPartitionMetadata(t *testing.T) {
+	snap := oneSliceSnap(partitionDev("gpu", "old", "", "", "2"))
+	current := *snap.ResourceSlices[0].DeepCopy()
+	current.Name = "current"
+	current.Spec.Pool.Generation = 2
+	current.Spec.Devices[0] = partitionDev("gpu", "new", "", "", "8")
+	snap.ResourceSlices = append(snap.ResourceSlices, current)
+	got := topoOut(t, snap, false)
+	if !strings.Contains(got, "gpu [profile=new, partitions=8]") || strings.Contains(got, "profile=old") {
+		t.Errorf("stale partition metadata rendered:\n%s", got)
 	}
 }
 
