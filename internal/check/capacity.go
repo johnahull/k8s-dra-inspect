@@ -24,10 +24,8 @@ type capDevice struct {
 
 // Capacity reports whole-device allocations and verifies recorded consumable capacity: each consumed value
 // must be published by the device and fit within it, as must the per-device
-// sum over every allocated claim. Of the device's requestPolicy only
-// validRange min and max are checked; step, validValues and default are
-// NOT validated, nor are claim capacity requests (only what the allocation
-// recorded as consumed).
+// sum over every allocated claim. Conflicts with current request policies and
+// captured claim requests warn; the policy used at allocation time is unknown.
 func Capacity() Check {
 	return func(_ context.Context, snap model.Snapshot) []model.Result {
 		if r, ok := Need(snap, NameCapacity, "resourceslices"); ok {
@@ -91,12 +89,9 @@ func Capacity() Check {
 					if v.Cmp(pub.Value) > 0 {
 						d.fs = append(d.fs, finding{status: model.StatusFail, kind: model.KindCapacity, reason: fmt.Sprintf("claim %s/%s consumes %s of %s, more than the published %s", c.Namespace, c.Name, v.String(), k, pub.Value.String())})
 					}
-					if p := pub.RequestPolicy; p != nil && p.ValidRange != nil {
-						if m := p.ValidRange.Min; m != nil && v.Cmp(*m) < 0 {
-							d.fs = append(d.fs, finding{status: model.StatusFail, kind: model.KindCapacity, reason: fmt.Sprintf("claim %s/%s consumes %s of %s, below the policy minimum %s", c.Namespace, c.Name, v.String(), k, m.String())})
-						}
-						if m := p.ValidRange.Max; m != nil && v.Cmp(*m) > 0 {
-							d.fs = append(d.fs, finding{status: model.StatusFail, kind: model.KindCapacity, reason: fmt.Sprintf("claim %s/%s consumes %s of %s, above the policy maximum %s", c.Namespace, c.Name, v.String(), k, m.String())})
+					if d.ref.State == model.DeviceCurrent {
+						if f := capacityPolicyFinding(c, r, d.ref, k, v); f != nil {
+							d.fs = append(d.fs, *f)
 						}
 					}
 					if d.consumed[k] == nil {

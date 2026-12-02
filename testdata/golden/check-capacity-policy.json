@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "dra-inspect/v1alpha1",
+  "generatedAt": "2026-03-04T05:06:07Z",
+  "source": "snapshot",
+  "results": [
+    {
+      "check": "check.capacity",
+      "status": "warn",
+      "subject": "mem.example.com/node-a.example.com/mem-0",
+      "details": {
+        "accountingComplete": true,
+        "allocatedBy": [
+          "demo/half",
+          "demo/rest"
+        ],
+        "allocationType": "consumable",
+        "capacities": {
+          "size": {
+            "consumed": "100Gi",
+            "published": "100Gi",
+            "remaining": "0"
+          }
+        },
+        "reason": "claim demo/half request mem device mem.example.com/node-a.example.com/mem-0 capacity size recorded 40Gi conflicts with current policy: current expected consumption 50Gi; current allowed validValues [50Gi]; slice mem-slice pool generation 1; allocationTimestamp unavailable; slice CreationTimestamp unavailable; historical policy unknown; claim demo/rest request mem device mem.example.com/node-a.example.com/mem-0 capacity size recorded 60Gi conflicts with current policy: current allowed validValues [50Gi]; slice mem-slice pool generation 1; allocationTimestamp unavailable; slice CreationTimestamp unavailable; historical policy unknown",
+        "summary": "size 100Gi/100Gi"
+      }
+    }
+  ]
+}

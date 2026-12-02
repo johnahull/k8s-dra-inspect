@@ -22,7 +22,7 @@ items:
     devices:
       requests:
       - name: mem
-        exactly: {deviceClassName: mem.example.com, allocationMode: ExactCount, count: 1}
+        exactly: {deviceClassName: mem.example.com, allocationMode: ExactCount, count: 1, capacity: {requests: {size: 40Gi}}}
   status:
     allocation:
       devices:
@@ -35,7 +35,7 @@ items:
     devices:
       requests:
       - name: mem
-        exactly: {deviceClassName: mem.example.com, allocationMode: ExactCount, count: 1}
+        exactly: {deviceClassName: mem.example.com, allocationMode: ExactCount, count: 1, capacity: {requests: {size: 60Gi}}}
   status:
     allocation:
       devices:

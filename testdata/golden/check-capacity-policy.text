@@ -1,0 +1,11 @@
+═══ Device Capacity ═══
+
+mem.example.com/node-a.example.com/mem-0
+  size: 100Gi of 100Gi consumed (remaining 0)
+  used by demo/half
+  used by demo/rest
+  ! 2 current-policy comparisons need attention; historical policy unknown
+    size recorded 40Gi: current expected consumption 50Gi; current allowed validValues [50Gi] (1
+      allocation record)
+    size recorded 60Gi: current allowed validValues [50Gi] (1 allocation record)
+    Claim and timing details: -o json

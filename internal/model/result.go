@@ -49,6 +49,7 @@ const (
 	KindConstraintMissing  Kind = "constraint-missing"  // matchAttribute: attribute not published
 	KindNotEvaluated       Kind = "not-evaluated"       // derived or distinctAttribute
 	KindCapacity           Kind = "capacity"
+	KindCapacityPolicy     Kind = "capacity-policy" // current policy differs from recorded accounting
 	KindCounter            Kind = "counter"
 	KindClaimRef           Kind = "claim-ref" // a VMI points at a claim or request that does not resolve
 	KindNode               Kind = "node"      // node unknown, unscheduled or different

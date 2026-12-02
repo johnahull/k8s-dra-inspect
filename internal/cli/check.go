@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"fmt"
 	"slices"
 
 	"github.com/spf13/cobra"
@@ -25,6 +26,17 @@ var checkSpec = inspect.Spec{
 }
 
 func detail(r model.Result) string {
+	if r.Check == check.NameCapacity && len(r.Findings) > 0 {
+		onlyPolicy := true
+		for _, f := range r.Findings {
+			if f.Kind != model.KindCapacityPolicy {
+				onlyPolicy = false
+			}
+		}
+		if onlyPolicy {
+			return fmt.Sprintf("%s; %d current-policy comparisons need attention (-o json for details)", r.Details["summary"], len(r.Findings))
+		}
+	}
 	for _, k := range []string{"reason", "summary"} {
 		if s, ok := r.Details[k].(string); ok && s != "" {
 			return s
@@ -52,8 +64,11 @@ masked outside-namespace allocations still contribute to accounting.
 Empty administrative-access allocations are excluded. Duplicate whole-device
 owners are not validated.
 
-Of a capacity requestPolicy, only the validRange min and max are validated;
-step, validValues and default are not.`
+Recorded dimensions are compared with current defaults, validValues and
+validRange (including step), and matching claim requests when captured.
+Policy-only conflicts warn: historical policy and the scheduler's fractional
+range feature gate are unknown. Slice creation time is chronology, not proof
+of policy history. Published-total and aggregate over-capacity checks still fail.`
 
 const kubevirtHelp = `Map each VMI host device to its ResourceClaim allocation. VMI is a name or
 ns/name; -n scopes it. Fails when the claim or its allocation result is
