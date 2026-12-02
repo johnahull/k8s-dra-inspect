@@ -36,6 +36,15 @@ outside the team that owns the cluster.
 `snapshot capture --no-redact` keeps full objects and should never be shared.
 Adapter evidence (`--with-adapters`) is redacted by its producer.
 
+AMD partition evidence keeps per-BDF compute/memory modes, numeric XGMI hive
+IDs, member BDFs and sanitized unavailable reasons. The host adapter reads only
+allowlisted sysfs files with bounded reads; PCI and hive directory links must
+resolve within `--host-root`, and mode files cannot be symlinks. Invalid file
+contents and filesystem error paths are not copied into partition evidence.
+`check partition` neither invokes vendor utilities nor uses `pods/exec`, writes
+sysfs, changes GPU modes or reloads drivers. The restricted Helm Job has no host
+mounts and does not run this host-backed check.
+
 `dra-inspect` is designed to be read-only, but its output can contain cluster
 topology and workload metadata. Review and redact support bundles before
 sharing them outside the cluster administration team.

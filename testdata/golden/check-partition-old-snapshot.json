@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "dra-inspect/v1alpha1",
+  "generatedAt": "2026-03-04T05:06:07Z",
+  "source": "snapshot",
+  "results": [
+    {
+      "check": "check.partition",
+      "status": "unavailable",
+      "subject": "demo/partition-consumer/gpu:gpu.amd.com/node-a.example.com/virtual-dpx-nps2",
+      "details": {
+        "bdf": "0000:1b:00.0",
+        "claim": "demo/partition-consumer",
+        "device": "virtual-dpx-nps2",
+        "driver": "gpu.amd.com",
+        "nodeName": "node-a.example.com",
+        "pool": "node-a.example.com",
+        "profile": {
+          "compute": {
+            "value": "DPX",
+            "key": "computePartition"
+          },
+          "memory": {
+            "value": "NPS2",
+            "key": "memoryPartition"
+          },
+          "pci": {
+            "value": "0000:1b:00.0",
+            "key": "resource.kubernetes.io/pciBusID"
+          }
+        },
+        "reason": "0000:1b:00.0: no host evidence in snapshot; run on the node (allocated DPX/NPS2)",
+        "request": "gpu"
+      }
+    }
+  ]
+}

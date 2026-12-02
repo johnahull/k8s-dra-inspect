@@ -70,6 +70,7 @@ dra-inspect check alignment [POD|CLAIM]
 dra-inspect check counters | capacity | topology | why [CLAIM|pod/POD]
 dra-inspect check cpupinning POD [--host-root PATH] [--node-name NAME]
 dra-inspect check vfio [--host-root PATH] [--node-name NAME]
+dra-inspect check partition POD|CLAIM [--host-root PATH] [--node-name NAME]
 dra-inspect check kubevirt [VMI]
 
 dra-inspect report cluster
@@ -105,7 +106,7 @@ capture` and `report` alike.
     not bound to one node follow under `Node: (no node)`, `Node: (all nodes)`
     or `Node: (selector)`, in all four views alike. The claim-centred
     checks (`alignment`, `kubevirt`, `cpupinning`,
-    `vfio`) and `report` are not grouped by node.
+    `vfio`, `partition`) and `report` are not grouped by node.
   - `table` prints flat rows, for scripts and wide terminals. Long cells are
     truncated with `…` to fit the terminal width.
   - `json` prints a versioned envelope (`schemaVersion`, `results[]` with
@@ -114,11 +115,67 @@ capture` and `report` alike.
 - Every result is `pass`, `warn`, `fail`, `unavailable` or `error`. Exit codes:
   0 pass or warn, 1 fail, 2 error, 3 unavailable (only with `--strict`).
   Missing permissions or data are `unavailable`, never a guess.
-- `check cpupinning`, `check vfio` and the host adapter read files of the node
-  they run on (`--host-root`, default `/`); elsewhere they are `unavailable`.
+- `check cpupinning`, `check vfio`, `check partition` and the host adapter read
+  files of the node they run on (`--host-root`, default `/`); elsewhere they
+  are `unavailable`.
   `check kubevirt` and the KubeVirt adapter work from the VMIs in the snapshot.
 - `report support` is `report cluster` plus `check vfio`, `check kubevirt` and
   one `adapter.<name>` result per optional adapter (host, kubevirt).
+
+### Verify active GPU partition modes
+
+`check partition POD|CLAIM` compares an allocated AMD GPU profile with the
+node's observed modes. AutoPartition ResourceSlices advertise offered virtual
+profiles: `computePartition: dpx` and `memoryPartition: nps2` alone do not prove
+the GPU currently runs DPX/NPS2. The check resolves the allocation's
+driver/pool/device to its published PCI BDF, then compares the expected profile
+with `current_compute_partition` and `current_memory_partition` sysfs values.
+It needs no `amd-smi`, vendor CRD, or `pods/exec` permission.
+
+```bash
+# Run on the GPU node; use its Kubernetes node name.
+dra-inspect check partition demo/gpu-claim --node-name worker-a
+dra-inspect check partition gpu-pod -n demo --node-name worker-a -o json
+# A mounted node filesystem works with --host-root /host.
+dra-inspect snapshot capture --with-adapters --node-name worker-a -f gpu.json
+dra-inspect check partition demo/gpu-claim --from gpu.json
+```
+
+A target is a name or `namespace/name`. A name matching both a Pod and a claim
+in one namespace checks their union; results identify each claim, request and
+allocated device, and the selected consuming Pods. A bare name matching across
+namespaces is ambiguous: qualify it or use `-n`. Unresolved template claims and
+unallocated claims are reported as unavailable. This targeted check does not
+require outside-namespace allocation accounting.
+
+The resolved node must satisfy both the device's placement and any allocation
+node selector. Missing node data or conflicting placement is unavailable.
+
+Compute mode is checked on the allocated BDF. Memory observations are also
+stored **per GPU**; the current AMD rule compares memory mode across every
+member of that GPU's actual XGMI hive, including unallocated peers. It does not
+assume every GPU on a node shares a hive or verify node-wide reload convergence.
+Missing hive information never implies a singleton. Incomplete or contradictory
+mirrored membership prevents full hive verification. Missing, unreadable,
+unknown, off-node or unsupported evidence is unavailable; a proven mismatch
+still fails if another comparison is unavailable. Administrative-access
+allocations are unavailable because they do not require the advertised profile
+to be applied. Non-hive GPUs and NVIDIA MIG readback are not supported yet.
+
+Text and table output include the allocated profile, BDF, observed modes and
+status; unavailable messages retain known values. JSON includes independent
+`compute`, `memory` and `hive` comparisons, expected attribute provenance,
+per-peer memory readings and coverage. An overall pass requires both local
+comparisons and complete hive verification. The check follows the normal exit
+codes, including exit 3 for unavailable results with `--strict`.
+
+A mismatch describes observations at collection time, not a driver failure:
+allocation may precede hardware preparation, and sequential API/sysfs readings
+are not atomic. Re-run after preparation when diagnosing a transition.
+Snapshots captured with `--with-adapters` preserve the evidence; `--from` never
+reads the replay host. Older bundles without partition evidence are unavailable
+for this check. Optional evidence fields preserve the existing host version and
+do not prevent older binaries from replaying their existing host checks.
 
 ```bash
 dra-inspect inspect topology --compact
@@ -319,7 +376,7 @@ defaults to UID 65532, while admission may assign another UID), RuntimeDefault
 seccomp, no privilege escalation, all capabilities dropped, read-only root
 filesystem, no host mounts or host namespaces. Only that pod mounts a service
 account token. The host adapter and host checks (`check cpupinning`,
-`check vfio`, `report support`) are not part of the Job; run them explicitly
+`check vfio`, `check partition`, `report support`) are not part of the Job; run them explicitly
 on the node with the workstation binary or the container image. Set
 `rbac.kubevirt=true` to also allow reading VirtualMachineInstances.
 

@@ -1,0 +1,1 @@
+UNAVAILABLE: check.partition demo/partition-consumer/gpu:gpu.amd.com/node-a.example.com/virtual-dpx-nps2: 0000:1b:00.0: allocated DPX/NPS2, observed DPX/NPS2; hive memory unavailable; hive: 0000:2b:00.0: sysfs value is missing or unreadable
