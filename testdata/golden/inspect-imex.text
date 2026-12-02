@@ -1,0 +1,13 @@
+═══ DRA IMEX Inventory ═══
+Counts describe published DRA devices; runtime readiness and physical channel totals are unknown.
+
+node-a (pool node-a, driver compute-domain.nvidia.com)
+  Published: 1 channel devices, 1 daemon devices; allocated channel devices: 1
+    channel-0: type=channel publishedID=0 shared=false
+      claim: example/workload
+    daemon-0: type=daemon publishedID=0 shared=false
+
+node-b (pool node-b, driver compute-domain.nvidia.com)
+  Published: 1 channel devices, 0 daemon devices; allocated channel devices: 0
+    channel: type=imex-channel publishedID=unknown shared=true
+      cliqueID=example-clique

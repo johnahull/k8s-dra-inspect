@@ -1,0 +1,3 @@
+SCOPE     POOL      DAEMONS  CHANNEL DEVS  ALLOCATED  CLIQUE          STATUS  NOTE
+node-a    node-a    1        1             1                          pass
+node-b    node-b    0        1             0          example-clique  pass

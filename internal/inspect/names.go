@@ -2,6 +2,7 @@ package inspect
 
 // Inspector names, used as Result.Check.
 const (
+	NameIMEX          = "inspect.imex"
 	NameAttributes    = "inspect.attributes"
 	NameClaims        = "inspect.claims"
 	NameDeviceClasses = "inspect.deviceclasses"

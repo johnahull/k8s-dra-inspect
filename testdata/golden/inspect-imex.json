@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "dra-inspect/v1alpha1",
+  "generatedAt": "2026-03-04T05:06:07Z",
+  "source": "snapshot",
+  "results": [
+    {
+      "check": "inspect.imex",
+      "status": "pass",
+      "subject": "compute-domain.nvidia.com/node-a/node-a",
+      "details": {
+        "allocatedChannelDevices": 1,
+        "cliqueIDs": null,
+        "cliques": "",
+        "devices": [
+          {
+            "kind": "channel",
+            "publishedID": 0,
+            "name": "channel-0",
+            "allowMultipleAllocations": false,
+            "claims": [
+              "example/workload"
+            ]
+          },
+          {
+            "kind": "daemon",
+            "publishedID": 0,
+            "name": "daemon-0",
+            "allowMultipleAllocations": false,
+            "claims": []
+          }
+        ],
+        "driver": "compute-domain.nvidia.com",
+        "generation": 1,
+        "nodeScope": {
+          "NodeName": "node-a",
+          "AllNodes": false,
+          "NodeSelector": null
+        },
+        "pool": "node-a",
+        "publishedChannelDevices": 1,
+        "publishedDaemonDevices": 1,
+        "scope": "node-a",
+        "usageAvailable": true
+      }
+    },
+    {
+      "check": "inspect.imex",
+      "status": "pass",
+      "subject": "compute-domain.nvidia.com/node-b/node-b",
+      "details": {
+        "allocatedChannelDevices": 0,
+        "cliqueIDs": [
+          "example-clique"
+        ],
+        "cliques": "example-clique",
+        "devices": [
+          {
+            "kind": "imex-channel",
+            "publishedID": null,
+            "cliqueID": "example-clique",
+            "name": "channel",
+            "allowMultipleAllocations": true,
+            "claims": []
+          }
+        ],
+        "driver": "compute-domain.nvidia.com",
+        "generation": 1,
+        "nodeScope": {
+          "NodeName": "node-b",
+          "AllNodes": false,
+          "NodeSelector": null
+        },
+        "pool": "node-b",
+        "publishedChannelDevices": 1,
+        "publishedDaemonDevices": 0,
+        "scope": "node-b",
+        "usageAvailable": true
+      }
+    }
+  ]
+}
