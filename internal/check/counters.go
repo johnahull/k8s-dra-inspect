@@ -127,20 +127,8 @@ func Counters() Check {
 					}
 					continue
 				}
-				// A device that cannot be shared is one allocation however many results name it.
-				if d.AllowMultipleAllocations == nil || !*d.AllowMultipleAllocations {
-					if seen[k] == nil {
-						seen[k] = map[string]bool{}
-					}
-					if seen[k][r.Device] {
-						continue
-					}
-					seen[k][r.Device] = true
-				}
+				// Every owner is retained, but shared counters are charged once per device.
 				for _, cc := range d.ConsumesCounters {
-					if p.used[cc.CounterSet] == nil {
-						p.used[cc.CounterSet] = map[string]*resource.Quantity{}
-					}
 					if p.capacityBy[cc.CounterSet] == nil {
 						p.capacityBy[cc.CounterSet] = map[string]bool{}
 					}
@@ -149,6 +137,18 @@ func Counters() Check {
 					}
 					p.by[cc.CounterSet][claim] = true
 					p.capacityBy[cc.CounterSet][claim] = true
+				}
+				if seen[k] == nil {
+					seen[k] = map[string]bool{}
+				}
+				if seen[k][r.Device] {
+					continue
+				}
+				seen[k][r.Device] = true
+				for _, cc := range d.ConsumesCounters {
+					if p.used[cc.CounterSet] == nil {
+						p.used[cc.CounterSet] = map[string]*resource.Quantity{}
+					}
 					for cn, v := range cc.Counters {
 						if p.used[cc.CounterSet][cn] == nil {
 							p.used[cc.CounterSet][cn] = &resource.Quantity{Format: v.Value.Format}

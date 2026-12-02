@@ -111,6 +111,7 @@ func addInspectCommands(parent *cobra.Command, opts *Options, d Deps) {
 	t := add("topology", "Group devices by node, NUMA node and PCIe root", view.Topology, plain(func() inspect.Inspector { return inspect.Topology(compact) }))
 	t.Flags().BoolVarP(&compact, "compact", "t", false, "counts only, no device names")
 	add("claims", "List ResourceClaims with allocation, node and consumers", view.Claims, plain(inspect.Claims))
+	add("partitions", "Show published GPU partitions, claims and unallocated capacity (not live modes or schedulability)", view.Partitions, plain(inspect.Partitions))
 	add("imex", "Show driver-specific IMEX DRA devices and allocations (not runtime readiness or physical channel capacity)", view.IMEX, plain(inspect.IMEX))
 	add("map", "Map pods to the ResourceClaims they use", nil, plain(inspect.Map))
 	add("devices", "Show allocation and taint status for each device", nil, plain(inspect.Devices))

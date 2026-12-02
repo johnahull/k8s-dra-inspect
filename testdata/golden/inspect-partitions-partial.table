@@ -1,0 +1,7 @@
+UNAVAILABLE: inspect.partitions coverage: 0000:1b:00.0: allocation coverage incomplete
+UNAVAILABLE: inspect.partitions coverage: GPU-00000000-0000-4000-8000-000000000001: allocation coverage incomplete
+UNAVAILABLE: inspect.partitions coverage: claims denied
+UNAVAILABLE: inspect.partitions coverage: resourceclaims: claims denied (not fully collected)
+NODE      DRIVER/POOL            GPU                           CAPACITY                      STATUS
+node-a    gpu.amd.com/node-a     0000:1b:00.0                  CPX/NPS1 partitions: alloca…  warn
+node-b    gpu.nvidia.com/node-b  GPU-00000000-0000-4000-8000…  unknown; fixed slots N/A; a…  warn

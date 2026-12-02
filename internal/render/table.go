@@ -24,6 +24,8 @@ type Column struct {
 	Header   string
 	Min, Max int
 	Truncate Truncation
+	// Tone receives the full sanitized body cell before truncation.
+	Tone func(string) Tone
 }
 
 // TableOptions controls layout. Width 0 means 120.
@@ -151,6 +153,11 @@ func Table(w io.Writer, cols []Column, rows [][]string, opt TableOptions) error 
 		parts := make([]string, len(cols))
 		for i := range parts {
 			parts[i] = fit(r[i], widths[i], cols[i].Truncate)
+			if n > 0 && opt.Color && cols[i].Tone != nil {
+				content := strings.TrimRight(parts[i], " ")
+				padding := parts[i][len(content):]
+				parts[i] = tint(cols[i].Tone(r[i]), content, true) + padding
+			}
 		}
 		line := strings.TrimRight(strings.Join(parts, gap), " ")
 		if n == 0 && opt.Color {

@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	resourcev1 "k8s.io/api/resource/v1"
+	"k8s.io/apimachinery/pkg/api/resource"
+	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/utils/ptr"
 
 	"github.com/johnahull/k8s-dra-inspect/internal/model"
@@ -313,16 +315,49 @@ func TestCountersUsesNewestIncompleteGenerationWithoutFallback(t *testing.T) {
 	}
 }
 
-func TestCountersMultiAllocationCountsPerResult(t *testing.T) {
+func TestCountersMultiAllocationChargesDeviceOnce(t *testing.T) {
 	shared := vf("vf-0")
 	shared.AllowMultipleAllocations = ptr.To(true)
 	two := snapOf(pf0(shared), claim("ns", "a", nil, res("r", "vf-0")), claim("ns", "b", nil, res("r", "vf-0")))
-	if got := counterVals(t, counters(t, two), "vf-slots")["used"]; got != "2" {
-		t.Errorf("multi-allocatable device counted %s times, want 2", got)
+	if got := counterVals(t, counters(t, two), "vf-slots")["used"]; got != "1" {
+		t.Errorf("multi-allocatable device counted %s times, want 1", got)
 	}
 	single := snapOf(pf0(vf("vf-0")), claim("ns", "a", nil, res("r", "vf-0")), claim("ns", "b", nil, res("r", "vf-0")))
 	if got := counterVals(t, counters(t, single), "vf-slots")["used"]; got != "1" {
 		t.Errorf("single-allocation device counted %s times, want 1", got)
+	}
+}
+
+func TestCountersSharedOwnersAndCapacityRemainIndependent(t *testing.T) {
+	d := vf("vf-0")
+	d.AllowMultipleAllocations = ptr.To(true)
+	d.Capacity = map[resourcev1.QualifiedName]resourcev1.DeviceCapacity{"partitions": {Value: q("8")}}
+	a, b := res("r", "vf-0"), res("r", "vf-0")
+	a.ShareID, b.ShareID = ptr.To(types.UID("share-a")), ptr.To(types.UID("share-b"))
+	a.ConsumedCapacity = map[resourcev1.QualifiedName]resource.Quantity{"partitions": q("1")}
+	b.ConsumedCapacity = map[resourcev1.QualifiedName]resource.Quantity{"partitions": q("2")}
+	s := snapOf(pf0(d), claim("ns", "a", nil, a), claim("ns", "b", nil, b))
+	r := counters(t, s)
+	if counterVals(t, r, "vf-slots")["used"] != "1" || fmt.Sprint(r.Details["capacityUsedBy"]) != "[ns/a ns/b]" {
+		t.Fatalf("%+v", r)
+	}
+	c := one(t, Capacity(), s)
+	if c.Details["capacities"].(map[string]map[string]string)["partitions"]["consumed"] != "3" {
+		t.Fatalf("%+v", c)
+	}
+	admin := a
+	admin.AdminAccess = ptr.To(true)
+	s.ResourceClaims = append([]resourcev1.ResourceClaim{claim("ns", "admin", nil, admin)}, s.ResourceClaims...)
+	if got := counterVals(t, counters(t, s), "vf-slots")["used"]; got != "1" {
+		t.Fatal(got)
+	}
+	s.Namespace = "ns"
+	s.Collection["globalallocations"] = model.CollectionStatus{State: model.StateOK}
+	s.GlobalAllocations = []resourcev1.AllocationResult{*s.ResourceClaims[2].Status.Allocation}
+	s.ResourceClaims = s.ResourceClaims[:2]
+	r = counters(t, s)
+	if counterVals(t, r, "vf-slots")["used"] != "1" || !strings.Contains(fmt.Sprint(r.Details["capacityUsedBy"]), "outside namespace") {
+		t.Fatalf("%+v", r)
 	}
 }
 

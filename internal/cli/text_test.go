@@ -138,7 +138,7 @@ func TestTextUsageScopeFromTheCLI(t *testing.T) {
 	}
 	snap = testutil.LoadFixture(t, "testdata/fixtures/classes-claims")
 	snap.Collection["pods"] = model.CollectionStatus{State: model.StateForbidden, Reason: "forbidden: cannot list pods"}
-	if out := textRun(t, snap, 0, false, "inspect", "claims"); !strings.Contains(out, "demo/web-0-gpu-xyz12 → pods unavailable") {
+	if out := textRun(t, snap, 0, false, "inspect", "claims"); !strings.Contains(out, "demo/web-0-gpu-xyz12 [allocated] → pods unavailable") {
 		t.Errorf("pods not collected:\n%s", out)
 	}
 }

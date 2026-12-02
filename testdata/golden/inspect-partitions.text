@@ -1,0 +1,18 @@
+═══ DRA GPU Partition Inventory ═══
+Published/allocated DRA data only; free means unallocated, not guaranteed schedulability.
+
+node-a
+  └─ gpu.amd.com/node-a
+    └─ GPU 0000:1b:00.0 (allocated)
+      CPX/NPS1 partitions: allocated 4 / 8, free 4
+      CPX/NPS1 [1][1][1][1][·][·][·][·]
+        · free; numbers identify allocations, not physical partition IDs
+      ├─ offered-cpx: amd-synthetic CPX/NPS1 [allocated]
+      │  └─ 1 → claim demo/first request gpu (dedicated=false)
+      └─ offered-dpx: amd-synthetic DPX/NPS1 [offered]
+
+node-b
+  └─ gpu.nvidia.com/node-b
+    └─ GPU GPU-00000000-0000-4000-8000-000000000001 (unallocated)
+      gpu/memory remaining 7
+      Offered alternatives (not additive): 1g.10gb

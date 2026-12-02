@@ -1,6 +1,6 @@
 ═══ ResourceClaims ═══
 
-demo/two-gpus → no pods
+demo/two-gpus [allocated] → no pods
   gpu
     gpu-0  gpu.example.com
     NUMA 0  pcieRoot unknown

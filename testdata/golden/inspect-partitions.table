@@ -1,0 +1,3 @@
+NODE      DRIVER/POOL            GPU                           CAPACITY                      STATUS
+node-a    gpu.amd.com/node-a     0000:1b:00.0                  CPX/NPS1 partitions: alloca…  pass
+node-b    gpu.nvidia.com/node-b  GPU-00000000-0000-4000-8000…  gpu/memory remaining 7        pass
