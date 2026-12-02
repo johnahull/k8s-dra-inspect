@@ -8,12 +8,14 @@
       "status": "fail",
       "subject": "mem.example.com/node-a.example.com/mem-0",
       "details": {
+        "accountingComplete": true,
         "allocatedBy": [
           "demo/odd"
         ],
+        "allocationType": "consumable",
         "capacities": {},
         "reason": "consumed capacity gpu-memory is not published by mem.example.com/node-a.example.com/mem-0",
-        "summary": ""
+        "summary": "device allocated (allocation type unknown)"
       }
     }
   ]

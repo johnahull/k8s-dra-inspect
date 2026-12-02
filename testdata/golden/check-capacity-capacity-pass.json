@@ -8,10 +8,12 @@
       "status": "pass",
       "subject": "mem.example.com/node-a.example.com/mem-0",
       "details": {
+        "accountingComplete": true,
         "allocatedBy": [
           "demo/half",
           "demo/rest"
         ],
+        "allocationType": "consumable",
         "capacities": {
           "size": {
             "consumed": "100Gi",

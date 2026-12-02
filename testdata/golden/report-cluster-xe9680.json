@@ -656,7 +656,7 @@
       "status": "pass",
       "subject": "",
       "details": {
-        "reason": "no consumable capacity allocated"
+        "reason": "no device allocations to check"
       }
     },
     {

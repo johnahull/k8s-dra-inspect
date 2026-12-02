@@ -55,6 +55,7 @@ var checkCases = []struct {
 	{"counters", "counters/none", 0},
 	{"counters", "xe9785l", 0},
 	{"capacity", "capacity/pass", 0},
+	{"capacity", "capacity/whole", 0},
 	{"capacity", "capacity/overcommit", 1},
 	{"capacity", "capacity/unpublished", 1},
 	{"capacity", "xe9785l", 0},

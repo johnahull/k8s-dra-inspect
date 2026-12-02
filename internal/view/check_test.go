@@ -178,7 +178,7 @@ func TestCountersFitsAndNoneAndUnknownSet(t *testing.T) {
 func TestCapacityLinesShowConsumedPublishedRemaining(t *testing.T) {
 	got := showCheck(t, fx(t, "capacity/overcommit"), check.Capacity(), view.Capacity)
 	want := lines(
-		"═══ Consumable Capacity ═══",
+		"═══ Device Capacity ═══",
 		"",
 		"mem.example.com/node-a.example.com/mem-0",
 		"  size: 120Gi of 100Gi consumed (remaining -20Gi)",
@@ -193,7 +193,7 @@ func TestCapacityLinesShowConsumedPublishedRemaining(t *testing.T) {
 	if !strings.Contains(pass, "  ✓ within published capacity\n") {
 		t.Errorf("pass:\n%s", pass)
 	}
-	if got := showCheck(t, fx(t, "xe9680"), check.Capacity(), view.Capacity); got != lines("═══ Consumable Capacity ═══", "", "· no consumable capacity allocated") {
+	if got := showCheck(t, fx(t, "xe9680"), check.Capacity(), view.Capacity); got != lines("═══ Device Capacity ═══", "", "· no device allocations to check") {
 		t.Errorf("none:\n%s", got)
 	}
 }

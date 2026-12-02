@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "dra-inspect/v1alpha1",
+  "generatedAt": "2026-03-04T05:06:07Z",
+  "source": "snapshot",
+  "results": [
+    {
+      "check": "check.capacity",
+      "status": "pass",
+      "subject": "gpu.example.com/node-a.example.com/cpx-0",
+      "details": {
+        "accountingComplete": true,
+        "allocatedBy": [
+          "demo/shared"
+        ],
+        "allocationType": "consumable",
+        "capacities": {
+          "memory": {
+            "consumed": "12Gi",
+            "published": "24Gi",
+            "remaining": "12Gi"
+          }
+        },
+        "summary": "memory 12Gi/24Gi"
+      }
+    },
+    {
+      "check": "check.capacity",
+      "status": "pass",
+      "subject": "gpu.example.com/node-a.example.com/spx-0",
+      "details": {
+        "accountingComplete": true,
+        "allocatedBy": [
+          "demo/whole"
+        ],
+        "allocationType": "whole-device",
+        "capacities": {},
+        "summary": "whole device allocated (non-shareable)"
+      }
+    }
+  ]
+}

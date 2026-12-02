@@ -1682,9 +1682,11 @@
       "status": "pass",
       "subject": "dra.cpu/node-a.example.com/cpudevnuma001",
       "details": {
+        "accountingComplete": true,
         "allocatedBy": [
           "default/vm-final-all"
         ],
+        "allocationType": "consumable",
         "capacities": {
           "dra.cpu/cpu": {
             "consumed": "32",
@@ -1700,9 +1702,11 @@
       "status": "pass",
       "subject": "dra.cpu/node-a.example.com/cpudevnuma002",
       "details": {
+        "accountingComplete": true,
         "allocatedBy": [
           "default/vm-final-all"
         ],
+        "allocationType": "consumable",
         "capacities": {
           "dra.cpu/cpu": {
             "consumed": "32",
@@ -1718,9 +1722,11 @@
       "status": "pass",
       "subject": "dra.cpu/node-a.example.com/cpudevnuma003",
       "details": {
+        "accountingComplete": true,
         "allocatedBy": [
           "default/vm-final-all"
         ],
+        "allocationType": "consumable",
         "capacities": {
           "dra.cpu/cpu": {
             "consumed": "32",
@@ -1736,9 +1742,11 @@
       "status": "pass",
       "subject": "dra.memory/node-a.example.com/memory-4qhskf",
       "details": {
+        "accountingComplete": true,
         "allocatedBy": [
           "default/vm-final-all"
         ],
+        "allocationType": "consumable",
         "capacities": {
           "size": {
             "consumed": "396276768Ki",
@@ -1754,9 +1762,11 @@
       "status": "pass",
       "subject": "dra.memory/node-a.example.com/memory-bjd9hw",
       "details": {
+        "accountingComplete": true,
         "allocatedBy": [
           "default/vm-final-all"
         ],
+        "allocationType": "consumable",
         "capacities": {
           "size": {
             "consumed": "396276768Ki",
@@ -1772,9 +1782,11 @@
       "status": "pass",
       "subject": "dra.memory/node-a.example.com/memory-t5wtkl",
       "details": {
+        "accountingComplete": true,
         "allocatedBy": [
           "default/vm-final-all"
         ],
+        "allocationType": "consumable",
         "capacities": {
           "size": {
             "consumed": "396276768Ki",
@@ -1783,6 +1795,90 @@
           }
         },
         "summary": "size 396276768Ki/396276768Ki"
+      }
+    },
+    {
+      "check": "check.capacity",
+      "status": "pass",
+      "subject": "gpu.amd.com/node-a.example.com/gpu-vfio-0",
+      "details": {
+        "accountingComplete": true,
+        "allocatedBy": [
+          "default/vm-final-all"
+        ],
+        "allocationType": "whole-device",
+        "capacities": {},
+        "summary": "whole device allocated (non-shareable)"
+      }
+    },
+    {
+      "check": "check.capacity",
+      "status": "pass",
+      "subject": "gpu.amd.com/node-a.example.com/gpu-vfio-1",
+      "details": {
+        "accountingComplete": true,
+        "allocatedBy": [
+          "default/vm-final-all"
+        ],
+        "allocationType": "whole-device",
+        "capacities": {},
+        "summary": "whole device allocated (non-shareable)"
+      }
+    },
+    {
+      "check": "check.capacity",
+      "status": "pass",
+      "subject": "gpu.amd.com/node-a.example.com/gpu-vfio-7",
+      "details": {
+        "accountingComplete": true,
+        "allocatedBy": [
+          "default/vm-final-all"
+        ],
+        "allocationType": "whole-device",
+        "capacities": {},
+        "summary": "whole device allocated (non-shareable)"
+      }
+    },
+    {
+      "check": "check.capacity",
+      "status": "pass",
+      "subject": "sriovnetwork.k8snetworkplumbingwg.io/node-a.example.com/0001-07-00-3",
+      "details": {
+        "accountingComplete": true,
+        "allocatedBy": [
+          "default/vm-final-all"
+        ],
+        "allocationType": "whole-device",
+        "capacities": {},
+        "summary": "whole device allocated (non-shareable)"
+      }
+    },
+    {
+      "check": "check.capacity",
+      "status": "pass",
+      "subject": "sriovnetwork.k8snetworkplumbingwg.io/node-a.example.com/0001-07-00-4",
+      "details": {
+        "accountingComplete": true,
+        "allocatedBy": [
+          "default/vm-final-all"
+        ],
+        "allocationType": "whole-device",
+        "capacities": {},
+        "summary": "whole device allocated (non-shareable)"
+      }
+    },
+    {
+      "check": "check.capacity",
+      "status": "pass",
+      "subject": "sriovnetwork.k8snetworkplumbingwg.io/node-a.example.com/0001-07-00-5",
+      "details": {
+        "accountingComplete": true,
+        "allocatedBy": [
+          "default/vm-final-all"
+        ],
+        "allocationType": "whole-device",
+        "capacities": {},
+        "summary": "whole device allocated (non-shareable)"
       }
     },
     {
