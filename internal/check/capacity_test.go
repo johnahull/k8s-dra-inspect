@@ -177,14 +177,14 @@ func TestCapacityBareNameBelongsToDriverDomain(t *testing.T) {
 func TestCapacityRequestPolicyRange(t *testing.T) {
 	min, max := q("10Gi"), q("50Gi")
 	pol := map[string]*resourcev1.CapacityRequestPolicy{"size": {ValidRange: &resourcev1.CapacityRequestPolicyRange{Min: &min, Max: &max}}}
-	for size, want := range map[string]model.Status{"5Gi": model.StatusFail, "10Gi": model.StatusPass, "50Gi": model.StatusPass, "51Gi": model.StatusFail} {
+	for size, want := range map[string]model.Status{"5Gi": model.StatusWarn, "10Gi": model.StatusPass, "50Gi": model.StatusPass, "51Gi": model.StatusWarn} {
 		r := capOne(t, snapOf(memPool(pol), claim("ns", "c", nil, consumed("mem", map[string]string{"size": size}))))
 		if r.Status != want {
 			t.Errorf("size %s: %s want %s (%v)", size, r.Status, want, r.Details["reason"])
 		}
 	}
 	r := capOne(t, snapOf(memPool(pol), claim("ns", "c", nil, consumed("mem", map[string]string{"size": "5Gi"}))))
-	wantStatus(t, r, model.StatusFail, "below the policy minimum")
+	wantStatus(t, r, model.StatusWarn, "current")
 }
 
 func TestCapacityStaleWarnsMissingFails(t *testing.T) {

@@ -1,0 +1,14 @@
+═══ Device Capacity ═══
+
+mem.example.com/node-a.example.com/mem-0
+  size: 100Gi of 100Gi consumed (remaining 0)
+  used by demo/half
+  used by demo/rest
+  ! claim demo/half request mem device mem.example.com/node-a.example.com/mem-0 capacity size
+    recorded 40Gi conflicts with current policy: current expected consumption 50Gi; current allowed
+    validValues [50Gi]; slice mem-slice pool generation 1; allocationTimestamp unavailable; slice
+    CreationTimestamp unavailable; historical policy unknown
+  ! claim demo/rest request mem device mem.example.com/node-a.example.com/mem-0 capacity size
+    recorded 60Gi conflicts with current policy: current allowed validValues [50Gi]; slice mem-slice
+    pool generation 1; allocationTimestamp unavailable; slice CreationTimestamp unavailable;
+    historical policy unknown

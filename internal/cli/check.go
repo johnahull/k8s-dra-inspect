@@ -52,8 +52,11 @@ masked outside-namespace allocations still contribute to accounting.
 Empty administrative-access allocations are excluded. Duplicate whole-device
 owners are not validated.
 
-Of a capacity requestPolicy, only the validRange min and max are validated;
-step, validValues and default are not.`
+Recorded dimensions are compared with current defaults, validValues and
+validRange (including step), and matching claim requests when captured.
+Policy-only conflicts warn: historical policy and the scheduler's fractional
+range feature gate are unknown. Slice creation time is chronology, not proof
+of policy history. Published-total and aggregate over-capacity checks still fail.`
 
 const kubevirtHelp = `Map each VMI host device to its ResourceClaim allocation. VMI is a name or
 ns/name; -n scopes it. Fails when the claim or its allocation result is

@@ -518,3 +518,20 @@ Legacy parity facts (`testdata/parity/`) come from the manual tool
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
+
+### Current capacity policy diagnostics
+
+`dra-inspect check capacity` compares recorded consumption with the current
+ResourceSlice policy and matching claim request when available. Omitted
+capacities use the current default, or full capacity without a default;
+explicit requests follow valid-values and range-step rounding. Conflicts warn
+and identify the claim, device, capacity, current slice and available timestamps.
+Historical policy is unknown: an allocation preceding the current slice may
+reflect policy drift rather than an invalid original allocation.
+
+Only recorded dimensions are compared. Masked allocations lack request specs,
+so only independent policy constraints can be checked. Fractional-range gate
+ambiguity is handled conservatively; unsafe comparisons are reported as
+unavailable comparisons. Policy warnings leave totals and recorded remainders
+unchanged, and do not prove schedulability. Published-total and aggregate
+violations still fail. Empty non-shareable allocations remain normal.
