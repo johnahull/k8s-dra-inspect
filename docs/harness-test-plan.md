@@ -53,6 +53,41 @@ verification of the driver's broader node-wide reload convergence.
 
 ## Goals
 
+### Partition inventory acceptance
+
+Captured AMD data replay verified on 2026-12-02: eight GPU groups and 16
+allocations showed CPX 4/8 occupied, both DPX GPUs 2/2, QPX 4/4, and four SPX
+GPUs occupied as whole devices. Full live command acceptance and NVIDIA MIG
+hardware validation remain pending; the NVIDIA host rejected SSH during planning
+with a boot-in-progress message. No workloads or GPU modes were changed.
+
+Use existing allocations only; do not enable MIG, change GPU modes, create
+workloads or exec into Pods to complete this check. Run `inspect partitions`
+in text, table and JSON, capture a normal cluster snapshot, then compare replay
+results. No host evidence should be needed or consulted.
+
+For AMD, compare published partition capacities and recorded allocation
+consumption with the diagram: a CPX profile with capacity eight and four
+one-partition allocations must show four occupied and four free logical units.
+Check fully allocated DPX/QPX and whole SPX resources, and ensure alternative
+synthetic profiles do not inflate free GPU or slot totals. Repeat under `-n`
+with foreign allocations masked and verify the same occupancy totals.
+
+For NVIDIA, use a node already publishing static or dynamic MIG. Compare
+concrete instances and their claim consumers against ResourceSlices. Dynamic
+MIG must report remaining counter dimensions and never count unused candidate
+devices as independent free instances or predict which profiles fit. If MIG is
+not published or the node is inaccessible, record that live-validation gap and
+use the synthetic fixture coverage; do not reconfigure the node.
+
+Use edited snapshot copies for missing collections, unknown consumption,
+counter conflicts and stale allocations. Partial inventory must remain visible,
+unknown availability must not become zero/free, and `--strict` must exit 3 for
+missing required evidence. A profile-fit calculation intentionally outside the
+feature is not a missing-evidence error.
+
+### Existing harness goals
+
 1. **In-cluster auth fallback.** The Job runs with no kubeconfig and must fall
    back to the pod's service account (in-cluster config).
 2. **Pod Security `restricted` admission.** The Job pod is admitted into a

@@ -3,6 +3,13 @@
 dra-inspect is read-only: every rule below grants only `get` and `list`. No
 profile grants a mutating verb or `pods/exec`.
 
+`inspect partitions` uses the existing ResourceSlice, ResourceClaim, Pod and
+device-taint data. It requires complete allocation coverage to report free
+capacity; with `-n`, masked cluster-wide allocation summaries still contribute
+to occupancy. Missing cluster-wide visibility makes availability unknown, not
+free. Pod names are unavailable when Pods cannot be collected. No host access,
+vendor CRDs or additional RBAC rules are needed.
+
 `check partition` uses these existing get/list permissions for ResourceClaims,
 ResourceSlices and Pods (to resolve a Pod target). Nodes are needed when a
 device uses a node selector rather than a named node, or the allocation has a

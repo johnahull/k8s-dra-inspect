@@ -1,0 +1,158 @@
+{
+  "schemaVersion": "dra-inspect/v1alpha1",
+  "generatedAt": "2026-03-04T05:06:07Z",
+  "source": "",
+  "results": [
+    {
+      "check": "inspect.partitions",
+      "status": "warn",
+      "subject": "0000:1b:00.0",
+      "details": {
+        "inventory": {
+          "driver": "gpu.amd.com",
+          "pool": "node-a",
+          "nodeScope": {
+            "NodeName": "node-a",
+            "AllNodes": false,
+            "NodeSelector": null
+          },
+          "gpu": "0000:1b:00.0",
+          "bdf": "0000:1b:00.0",
+          "state": "allocated",
+          "devices": [
+            {
+              "kind": "amd-synthetic",
+              "gpu": "0000:1b:00.0",
+              "bdf": "0000:1b:00.0",
+              "profile": "CPX/NPS1",
+              "name": "offered-cpx",
+              "shared": true,
+              "capacity": {
+                "partitions": {
+                  "value": "8"
+                }
+              },
+              "allocations": [
+                {
+                  "claim": "demo/first",
+                  "request": "gpu",
+                  "admin": false,
+                  "dedicated": false,
+                  "consumed": {
+                    "partitions": "4"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "amd-synthetic",
+              "gpu": "0000:1b:00.0",
+              "bdf": "0000:1b:00.0",
+              "profile": "DPX/NPS1",
+              "name": "offered-dpx",
+              "shared": true,
+              "capacity": {
+                "partitions": {
+                  "value": "2"
+                }
+              },
+              "allocations": null
+            }
+          ],
+          "slots": [
+            {
+              "profile": "CPX/NPS1",
+              "unit": "partitions",
+              "total": 8,
+              "used": 4,
+              "free": null
+            }
+          ],
+          "warnings": [
+            "allocation coverage incomplete"
+          ]
+        },
+        "pool": "gpu.amd.com/node-a",
+        "reason": "allocation coverage incomplete",
+        "scope": "node-a",
+        "summary": "CPX/NPS1 partitions: allocated 4 / 8, free unknown"
+      }
+    },
+    {
+      "check": "inspect.partitions",
+      "status": "warn",
+      "subject": "GPU-00000000-0000-4000-8000-000000000001",
+      "details": {
+        "inventory": {
+          "driver": "gpu.nvidia.com",
+          "pool": "node-b",
+          "nodeScope": {
+            "NodeName": "node-b",
+            "AllNodes": false,
+            "NodeSelector": null
+          },
+          "gpu": "GPU-00000000-0000-4000-8000-000000000001",
+          "state": "unknown",
+          "devices": [
+            {
+              "kind": "dynamic",
+              "gpu": "GPU-00000000-0000-4000-8000-000000000001",
+              "profile": "1g.10gb",
+              "name": "candidate-a",
+              "shared": false,
+              "allocations": null
+            },
+            {
+              "kind": "dynamic",
+              "gpu": "GPU-00000000-0000-4000-8000-000000000001",
+              "profile": "1g.10gb",
+              "name": "candidate-b",
+              "shared": false,
+              "allocations": null
+            }
+          ],
+          "slots": [],
+          "warnings": [
+            "allocation coverage incomplete"
+          ]
+        },
+        "pool": "gpu.nvidia.com/node-b",
+        "reason": "allocation coverage incomplete",
+        "scope": "node-b",
+        "summary": "unknown; fixed slots N/A"
+      }
+    },
+    {
+      "check": "inspect.partitions",
+      "status": "unavailable",
+      "subject": "coverage",
+      "details": {
+        "reason": "0000:1b:00.0: allocation coverage incomplete"
+      }
+    },
+    {
+      "check": "inspect.partitions",
+      "status": "unavailable",
+      "subject": "coverage",
+      "details": {
+        "reason": "GPU-00000000-0000-4000-8000-000000000001: allocation coverage incomplete"
+      }
+    },
+    {
+      "check": "inspect.partitions",
+      "status": "unavailable",
+      "subject": "coverage",
+      "details": {
+        "reason": "claims denied"
+      }
+    },
+    {
+      "check": "inspect.partitions",
+      "status": "unavailable",
+      "subject": "coverage",
+      "details": {
+        "reason": "resourceclaims: claims denied (not fully collected)"
+      }
+    }
+  ]
+}

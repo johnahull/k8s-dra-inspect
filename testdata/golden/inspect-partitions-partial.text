@@ -1,0 +1,22 @@
+UNAVAILABLE: inspect.partitions coverage: 0000:1b:00.0: allocation coverage incomplete
+UNAVAILABLE: inspect.partitions coverage: GPU-00000000-0000-4000-8000-000000000001: allocation coverage incomplete
+UNAVAILABLE: inspect.partitions coverage: claims denied
+UNAVAILABLE: inspect.partitions coverage: resourceclaims: claims denied (not fully collected)
+═══ DRA GPU Partition Inventory ═══
+Published/allocated DRA data only; free means unallocated, not guaranteed schedulability.
+
+node-a
+  └─ gpu.amd.com/node-a
+    └─ GPU 0000:1b:00.0 (allocated)
+      CPX/NPS1 partitions: allocated 4 / 8, free unknown
+      ├─ offered-cpx: amd-synthetic CPX/NPS1
+        1 → claim demo/first request gpu (dedicated=false)
+      ├─ offered-dpx: amd-synthetic DPX/NPS1
+      ! allocation coverage incomplete
+
+node-b
+  └─ gpu.nvidia.com/node-b
+    └─ GPU GPU-00000000-0000-4000-8000-000000000001 (unknown)
+      unknown; fixed slots N/A
+      Offered alternatives (not additive): 1g.10gb
+      ! allocation coverage incomplete

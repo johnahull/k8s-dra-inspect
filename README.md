@@ -64,6 +64,7 @@ dra-inspect inspect attributes [--topology] [--include-capacity]
 dra-inspect inspect deviceclasses [--selector LABEL_SELECTOR]
 dra-inspect inspect claims
 dra-inspect inspect imex
+dra-inspect inspect partitions
 dra-inspect inspect map | devices | pools | nodes
 
 dra-inspect check alignment [POD|CLAIM]
@@ -121,6 +122,48 @@ capture` and `report` alike.
   `check kubevirt` and the KubeVirt adapter work from the VMIs in the snapshot.
 - `report support` is `report cluster` plus `check vfio`, `check kubevirt` and
   one `adapter.<name>` result per optional adapter (host, kubevirt).
+
+### Visualize GPU partitions and claims
+
+`dra-inspect inspect partitions` groups published AMD and NVIDIA GPU resources
+by node scope, driver/pool and GPU, with allocated profiles or instances,
+claims and consuming Pods. Default text output includes logical occupancy
+diagrams; `-o table` summarizes GPU groups and `-o json` preserves structured
+inventory, capacity dimensions and coverage. Slot labels identify allocations,
+not physical hardware partition IDs. Diagrams are bounded; large capacities
+use numeric summaries.
+
+```bash
+dra-inspect inspect partitions
+dra-inspect inspect partitions -n team-a -o json
+dra-inspect inspect partitions --from cluster.json
+```
+
+For AMD AutoPartition, the selected allocated profile's published `partitions`
+capacity and recorded consumption determine occupied and free logical slots.
+Alternative offered profiles are mutually exclusive and are never added
+together. An unallocated GPU with multiple offers has no selected active
+profile. Legacy AMD partitions and preconfigured NVIDIA MIG devices appear as
+individual published instances; whole-device allocations occupy their resource
+without invented consumable quantities.
+
+Dynamic NVIDIA MIG shows allocated profiles and remaining shared-counter
+resources, not a count of unused advertised candidate devices. Mixed profiles
+do not form equal slots. Consumable shares within a MIG instance remain distinct
+from physical instance counts. Profile-fit prediction is not performed.
+
+Free means unallocated according to the captured DRA records, not guaranteed
+schedulability or unused hardware. Missing consumption, invalid/incomplete pools
+or incomplete allocation coverage make remaining capacity unknown. Taints are
+annotations, not a toleration/scheduling decision. Administrative references do
+not consume ordinary capacity. With `-n`, masked outside-namespace allocations
+still consume resources without exposing their claim, request or Pod names.
+
+This is a Kubernetes API allocation view: modes are published or allocated,
+never hardware-verified. It neither collects nor uses host evidence, including
+when replaying a snapshot that contains it. Use `check partition` separately
+for supported hardware verification. No new permissions, vendor CRDs, NVML or
+external utilities are required.
 
 ### Verify active GPU partition modes
 
