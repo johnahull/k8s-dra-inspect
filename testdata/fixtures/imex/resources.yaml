@@ -1,0 +1,46 @@
+apiVersion: resource.k8s.io/v1
+kind: ResourceSlice
+metadata:
+  name: node-a-imex
+spec:
+  driver: compute-domain.nvidia.com
+  nodeName: node-a
+  pool: {name: node-a, generation: 1, resourceSliceCount: 1}
+  devices:
+  - name: channel-0
+    attributes:
+      type: {string: channel}
+      id: {int: 0}
+  - name: daemon-0
+    attributes:
+      type: {string: daemon}
+      id: {int: 0}
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceSlice
+metadata:
+  name: node-b-imex
+spec:
+  driver: compute-domain.nvidia.com
+  nodeName: node-b
+  pool: {name: node-b, generation: 1, resourceSliceCount: 1}
+  devices:
+  - name: channel
+    allowMultipleAllocations: true
+    attributes:
+      type: {string: imex-channel}
+      cliqueID: {string: example-clique}
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaim
+metadata:
+  name: workload
+  namespace: example
+status:
+  allocation:
+    devices:
+      results:
+      - request: imex
+        driver: compute-domain.nvidia.com
+        pool: node-a
+        device: channel-0

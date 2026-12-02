@@ -33,6 +33,7 @@ func fixtureDirs(t *testing.T) []string {
 // every fixture, so views never have to guess from Details["reason"].
 func TestEveryNonPassInspectResultHasKindedFindings(t *testing.T) {
 	ins := map[string]Inspector{
+		"imex": IMEX(),
 		"slices": Slices(), "drivers": Drivers(true), "attributes": Attributes(true, true), "topology": Topology(false),
 		"topology-compact": Topology(true), "claims": Claims(), "deviceclasses": DeviceClasses(labels.Everything()),
 	}

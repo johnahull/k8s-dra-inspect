@@ -31,11 +31,27 @@ workload.
 
 ## Commands
 
+`dra-inspect inspect imex` shows published IMEX channel and daemon devices,
+published IDs, optional clique IDs, sharing flags, and claim references. It
+supports text, `-o table`, `-o json`, and `--from SNAPSHOT`. Counts describe DRA
+devices, not physical channel capacity or runtime readiness. Shared channel
+devices without published IDs show an unknown ID. When claim access is denied,
+inventory stays visible and allocation counts are unknown (`--strict` exits 3).
+
+Driver-specific DRA interpretation lives in `internal/driverext`: add a pure
+`IMEXDecoder` and register it under the exact `ResourceSlice.spec.driver` in
+the private registry. The first supported driver is `compute-domain.nvidia.com`.
+Decoders receive only standard DRA device objects; core inspectors own generation
+selection, node scope, and allocation accounting. New capabilities should get
+their own typed decoder when a concrete inspector needs them. Extensions do not
+collect host data or vendor CRDs or parse opaque claim parameters/status data.
+
 ```text
 dra-inspect inspect slices | topology [--compact] | drivers [--attributes]
 dra-inspect inspect attributes [--topology] [--include-capacity]
 dra-inspect inspect deviceclasses [--selector LABEL_SELECTOR]
 dra-inspect inspect claims
+dra-inspect inspect imex
 dra-inspect inspect map | devices | pools | nodes
 
 dra-inspect check alignment [POD|CLAIM]
