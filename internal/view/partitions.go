@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	resourcev1 "k8s.io/api/resource/v1"
+
 	"github.com/johnahull/k8s-dra-inspect/internal/analyze"
 	"github.com/johnahull/k8s-dra-inspect/internal/model"
 	"github.com/johnahull/k8s-dra-inspect/internal/render"
@@ -32,19 +34,26 @@ func Partitions(p *render.Printer, _ model.Snapshot, results []model.Result) {
 		if g.BDF != "" && g.BDF != g.GPU {
 			identity += " (" + g.BDF + ")"
 		}
-		p.Line(4, "└─ GPU %s (%s)", identity, g.State)
+		stateTone := render.Muted
+		switch g.State {
+		case "allocated":
+			stateTone = render.Blue
+		case "unknown":
+			stateTone = render.Yellow
+		}
+		p.Line(4, "└─ GPU %s (%s)", identity, p.Tint(stateTone, g.State))
 		p.Line(6, "%s", analyze.PartitionSummary(g))
 		for _, slot := range g.Slots {
 			if len(slot.Cells) > 0 && len(slot.Cells) <= 32 {
-				var cells strings.Builder
+				var cells []render.Span
 				for _, cell := range slot.Cells {
 					if cell == 0 {
-						cells.WriteString("[·]")
+						cells = append(cells, p.Tint(render.Green, "[·]"))
 					} else {
-						fmt.Fprintf(&cells, "[%d]", cell)
+						cells = append(cells, p.Tint(render.Blue, fmt.Sprintf("[%d]", cell)))
 					}
 				}
-				p.Line(6, "%s %s", slot.Profile, cells.String())
+				p.Line(6, "%s %s", slot.Profile, render.Join(cells...))
 				p.Line(8, "· free; numbers identify allocations, not physical partition IDs")
 			}
 		}
@@ -57,7 +66,7 @@ func Partitions(p *render.Printer, _ model.Snapshot, results []model.Result) {
 			}
 			if d.Kind == "dynamic" {
 				dynamic = true
-				if len(d.Allocations) == 0 {
+				if len(d.Allocations) == 0 && len(d.Taints) == 0 {
 					continue
 				}
 			}
@@ -66,7 +75,29 @@ func Partitions(p *render.Printer, _ model.Snapshot, results []model.Result) {
 		for i, d := range visible {
 			last := i == len(visible)-1
 			trunk := p.Trunk(last)
-			p.Line(6, "%s%s: %s %s", p.Branch(last), d.Name, d.Kind, d.Profile)
+			badge := p.Tint(render.Muted, "[offered]")
+			for _, a := range d.Allocations {
+				if !a.Admin {
+					badge = p.Tint(render.Blue, "[allocated]")
+					break
+				}
+			}
+			taintBadge := p.Tint(render.Neutral, "")
+			if len(d.Taints) > 0 {
+				tone, glyph := render.Muted, "·"
+				for _, t := range d.Taints {
+					tt, gg := partitionTaintStyle(t)
+					if tt == render.Red {
+						tone, glyph = tt, gg
+						break
+					}
+					if tt == render.Yellow {
+						tone, glyph = tt, gg
+					}
+				}
+				taintBadge = p.Tint(tone, " ["+glyph+" tainted]")
+			}
+			p.Line(6, "%s%s: %s %s %s%s", p.Branch(last), d.Name, d.Kind, d.Profile, badge, taintBadge)
 			children := len(d.Allocations) + len(d.Taints) + len(d.RemainingCapacity)
 			child := 0
 			legend := 0
@@ -85,7 +116,8 @@ func Partitions(p *render.Printer, _ model.Snapshot, results []model.Result) {
 			}
 			for _, t := range d.Taints {
 				child++
-				p.Line(6, "%s%staint: %s", trunk, p.Branch(child == children), t.String())
+				tone, glyph := partitionTaintStyle(t)
+				p.Line(6, "%s%s%s taint: %s", trunk, p.Branch(child == children), p.Tint(tone, glyph), t.String())
 			}
 			for _, k := range slices.Sorted(maps.Keys(d.RemainingCapacity)) {
 				child++
@@ -104,4 +136,14 @@ func Partitions(p *render.Printer, _ model.Snapshot, results []model.Result) {
 		}
 		dec.flush(p, 6)
 	}
+}
+
+func partitionTaintStyle(t analyze.DeviceTaint) (render.Tone, string) {
+	if t.Blocks() {
+		return render.Red, "✗"
+	}
+	if t.Effect == resourcev1.DeviceTaintEffectNone {
+		return render.Muted, "·"
+	}
+	return render.Yellow, "?"
 }

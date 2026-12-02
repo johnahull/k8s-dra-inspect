@@ -23,7 +23,7 @@ func allocationKeys(s model.Snapshot) []string { return check.AllocationKeys(s) 
 // Map links ResourceClaims to the pods that use them and surfaces unresolved pod references.
 func Map() Inspector {
 	return Inspector{Spec: Spec{
-		Columns: []render.Column{{Header: "NAMESPACE", Min: 10}, {Header: "CONSUMER", Min: 13}, {Header: "CLAIM", Min: 12}, {Header: "REQUEST", Min: 10}, {Header: "DRIVER", Min: 12}, {Header: "POOL", Min: 10}, {Header: "DEVICE", Min: 10}, {Header: "NODE", Min: 10}, {Header: "STATUS", Min: 10}, {Header: "RESERVED", Min: 8}, {Header: "DETAIL", Min: 12, Truncate: render.TruncateTail}},
+		Columns: []render.Column{{Header: "NAMESPACE", Min: 10}, {Header: "CONSUMER", Min: 13}, {Header: "CLAIM", Min: 12}, {Header: "REQUEST", Min: 10}, {Header: "DRIVER", Min: 12}, {Header: "POOL", Min: 10}, {Header: "DEVICE", Min: 10}, {Header: "NODE", Min: 10}, {Header: "STATUS", Min: 10, Tone: mapStateTone}, {Header: "RESERVED", Min: 8}, {Header: "DETAIL", Min: 12, Truncate: render.TruncateTail}},
 		Row: func(r model.Result) []string {
 			return []string{str(r, "namespace"), dash(str(r, "consumer")), dash(str(r, "claim")), dash(str(r, "request")), dash(str(r, "driver")), dash(str(r, "pool")), dash(str(r, "device")), dash(str(r, "node")), str(r, "state"), fmt.Sprint(r.Details["reserved"]), str(r, "reason")}
 		},
@@ -131,7 +131,7 @@ func mapResult(check string, status model.Status, subject string, details map[st
 // Pools reports the newest generation and usability of each driver pool.
 func Pools() Inspector {
 	return Inspector{Spec: Spec{
-		Columns: []render.Column{{Header: "DRIVER", Min: 12}, {Header: "POOL", Min: 12}, {Header: "NODES", Min: 10}, {Header: "GEN", Min: 4}, {Header: "SLICES", Min: 7}, {Header: "DEVICES", Min: 7}, {Header: "ALLOCATED", Min: 9}, {Header: "STATE", Min: 10}, {Header: "DETAIL", Min: 12, Truncate: render.TruncateTail}},
+		Columns: []render.Column{{Header: "DRIVER", Min: 12}, {Header: "POOL", Min: 12}, {Header: "NODES", Min: 10}, {Header: "GEN", Min: 4}, {Header: "SLICES", Min: 7}, {Header: "DEVICES", Min: 7}, {Header: "ALLOCATED", Min: 9}, {Header: "STATE", Min: 10, Tone: poolStateTone}, {Header: "DETAIL", Min: 12, Truncate: render.TruncateTail}},
 		Row: func(r model.Result) []string {
 			return []string{str(r, "driver"), str(r, "pool"), dash(str(r, "nodeScope")), str(r, "generation"), str(r, "slices"), str(r, "devices"), str(r, "allocated"), str(r, "state"), str(r, "detail")}
 		},
@@ -180,7 +180,7 @@ func Pools() Inspector {
 // Devices reports allocation, taint, and node status for every current device.
 func Devices() Inspector {
 	return Inspector{Spec: Spec{
-		Columns: []render.Column{{Header: "DRIVER", Min: 12}, {Header: "POOL", Min: 10}, {Header: "DEVICE", Min: 12}, {Header: "NODES", Min: 10}, {Header: "STATUS", Min: 12}, {Header: "CLAIMS", Min: 12, Truncate: render.TruncateTail}, {Header: "TAINTS", Min: 12, Truncate: render.TruncateTail}, {Header: "ATTRIBUTES", Min: 12, Truncate: render.TruncateTail}},
+		Columns: []render.Column{{Header: "DRIVER", Min: 12}, {Header: "POOL", Min: 10}, {Header: "DEVICE", Min: 12}, {Header: "NODES", Min: 10}, {Header: "STATUS", Min: 12, Tone: deviceStateTone}, {Header: "CLAIMS", Min: 12, Truncate: render.TruncateTail}, {Header: "TAINTS", Min: 12, Truncate: render.TruncateTail}, {Header: "ATTRIBUTES", Min: 12, Truncate: render.TruncateTail}},
 		Row: func(r model.Result) []string {
 			attributes, _ := r.Details["attributes"].(map[string]string)
 			return []string{str(r, "driver"), str(r, "pool"), str(r, "device"), dash(str(r, "scope")), str(r, "state"), dash(str(r, "claims")), dash(str(r, "taints")), kv(attributes)}
@@ -298,4 +298,40 @@ func Nodes() Inspector {
 func uniqueSorted(in []string) []string {
 	slices.Sort(in)
 	return slices.Compact(in)
+}
+
+func mapStateTone(s string) render.Tone {
+	switch s {
+	case "allocated":
+		return render.Blue
+	case "pending", "missing", "not created":
+		return render.Yellow
+	case "error":
+		return render.Red
+	}
+	return render.Neutral
+}
+
+func deviceStateTone(s string) render.Tone {
+	switch analyze.DeviceStatus(s) {
+	case analyze.DeviceFree:
+		return render.Green
+	case analyze.DeviceAllocated, analyze.DeviceShared:
+		return render.Blue
+	case analyze.DeviceTainted:
+		return render.Red
+	case analyze.DeviceUnavailable:
+		return render.Yellow
+	}
+	return render.Neutral
+}
+
+func poolStateTone(s string) render.Tone {
+	switch s {
+	case "Complete":
+		return render.Green
+	case "Invalid", "Incomplete":
+		return render.Yellow
+	}
+	return render.Neutral
 }

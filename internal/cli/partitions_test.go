@@ -36,8 +36,8 @@ func TestPartitionsTreeAttachesTaintsToDevice(t *testing.T) {
 		"      │  ├─ 1 → claim demo/first",
 		"      │  │  ├─ Pod demo/app-a",
 		"      │  │  └─ Pod demo/app-b",
-		"      │  └─ taint: gpu.amd.com/memory-partition-conflict=nps1:NoExecute",
-		"      └─ offered-dpx: amd-synthetic DPX/NPS1\n         └─ taint:",
+		"      │  └─ ✗ taint: gpu.amd.com/memory-partition-conflict=nps1:NoExecute",
+		"      └─ offered-dpx: amd-synthetic DPX/NPS1 [offered] [✗ tainted]\n         └─ ✗ taint:",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q:\n%s", want, out)

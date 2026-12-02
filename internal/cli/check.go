@@ -18,7 +18,7 @@ import (
 var checkSpec = inspect.Spec{
 	Columns: []render.Column{
 		{Header: "SUBJECT", Min: 12, Truncate: render.TruncateMiddle},
-		{Header: "STATUS", Min: 6},
+		{Header: "STATUS", Min: 6, Tone: render.StatusTone},
 		{Header: "DETAIL", Min: 10, Truncate: render.TruncateTail},
 	},
 	Row: func(r model.Result) []string { return []string{r.Subject, string(r.Status), detail(r)} },

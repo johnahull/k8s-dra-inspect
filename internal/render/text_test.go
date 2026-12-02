@@ -23,7 +23,7 @@ func TestMarker(t *testing.T) {
 		{model.StatusPass, "✓", "\x1b[32m✓\x1b[0m"},
 		{model.StatusWarn, "!", "\x1b[33m!\x1b[0m"},
 		{model.StatusFail, "✗", "\x1b[31m✗\x1b[0m"},
-		{model.StatusUnavailable, "?", "\x1b[2m?\x1b[0m"},
+		{model.StatusUnavailable, "?", "\x1b[33m?\x1b[0m"},
 		{model.StatusError, "E", "\x1b[31mE\x1b[0m"},
 		{Info, "·", "\x1b[2m·\x1b[0m"},
 	}

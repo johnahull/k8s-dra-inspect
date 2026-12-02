@@ -140,15 +140,31 @@ their owning entry. A taint applies only to that device/profile, not subsequent
 siblings or everything printed below it:
 
 ```text
-├─ gpu-1-cpx-nps4: amd-synthetic CPX/NPS4
-│  └─ taint: gpu.amd.com/memory-partition-conflict=nps1:NoExecute
-└─ gpu-1-dpx-nps1: amd-synthetic DPX/NPS1
+├─ gpu-1-cpx-nps4: amd-synthetic CPX/NPS4 [offered] [✗ tainted]
+│  └─ ✗ taint: gpu.amd.com/memory-partition-conflict=nps1:NoExecute
+└─ gpu-1-dpx-nps1: amd-synthetic DPX/NPS1 [allocated]
    └─ 1 → claim team-a/gpu-claim
       └─ Pod team-a/gpu-pod
 ```
 
 In `[1][2][·][·]`, numbers refer to allocation legend entries and `·` denotes
 free logical capacity. They are not hardware partition IDs.
+
+On terminals, allocated slots and badges are blue; confirmed free accounting
+is green. Blocking taints use a red `✗`, warnings and unknown data use yellow,
+and offered alternatives use dim text. Device headers show allocation/offer
+and taint badges separately: an allocated device can also be tainted. Taints
+with effect `None` use a dim dot; unrecognized effects use a yellow question
+mark. Tainted dynamic MIG offers remain visible even when unallocated.
+
+The same palette highlights existing device/pool states, claim allocation
+states, and check verdicts. `Free` is the existing device classification;
+it does not evaluate alternative-profile compatibility or counter fit.
+`[offered]` means advertised, with no availability promise. Taints may be
+tolerated and apply only to their owning entry. Identifiers and numeric
+utilization values remain neutral. Labels and symbols remain with
+`--no-color`, `NO_COLOR`, or piped output; JSON contains no display styling.
+
 
 ```bash
 dra-inspect inspect partitions

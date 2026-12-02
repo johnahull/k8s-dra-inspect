@@ -68,10 +68,10 @@ func Claims(p *render.Printer, snap model.Snapshot, results []model.Result) {
 		p.Blank()
 		var d decoder
 		if r.Details["allocated"] != true {
-			p.Line(0, "%s → pending (not allocated)", p.Bold(r.Subject))
+			p.Line(0, "%s %s → not allocated", p.Bold(r.Subject), p.Tint(render.Yellow, "[pending]"))
 			continue
 		}
-		p.Line(0, "%s → %s", p.Bold(r.Subject), consumers(r, &d, podsDown, vmiDown))
+		p.Line(0, "%s %s → %s", p.Bold(r.Subject), p.Tint(render.Blue, "[allocated]"), consumers(r, &d, podsDown, vmiDown))
 		if stale := detail[[]string](&d, r, "staleReservedFor"); len(stale) > 0 {
 			p.Note(2, model.StatusWarn, "stale reservation: reservedFor entries match no collected pod: "+strings.Join(stale, ", "))
 		}

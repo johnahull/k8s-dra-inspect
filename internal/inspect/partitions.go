@@ -11,7 +11,7 @@ import (
 // Partitions inventories published GPU resources without collecting host evidence.
 func Partitions() Inspector {
 	return Inspector{Spec: Spec{
-		Columns: []render.Column{{Header: "NODE", Min: 8}, {Header: "DRIVER/POOL", Min: 12}, {Header: "GPU", Min: 12}, {Header: "CAPACITY", Min: 24}, {Header: "STATUS", Min: 7}},
+		Columns: []render.Column{{Header: "NODE", Min: 8}, {Header: "DRIVER/POOL", Min: 12}, {Header: "GPU", Min: 12}, {Header: "CAPACITY", Min: 24}, {Header: "STATUS", Min: 7, Tone: render.StatusTone}},
 		Row: func(r model.Result) []string {
 			return []string{str(r, "scope"), str(r, "pool"), r.Subject, strings.Trim(str(r, "summary")+"; "+str(r, "reason"), "; "), string(r.Status)}
 		},

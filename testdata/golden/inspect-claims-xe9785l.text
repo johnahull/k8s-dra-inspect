@@ -1,6 +1,6 @@
 ═══ ResourceClaims ═══
 
-default/vm-final-all → pod pod-1
+default/vm-final-all [allocated] → pod pod-1
   n0-sriovnetwork-k8snetworkplumbingwg-io
     0001-07-00-3 (0001:07:00.3)  sriovnetwork.k8snetworkplumbingwg.io
     NUMA 4,5,6,7  pcieRoot pci0001:00

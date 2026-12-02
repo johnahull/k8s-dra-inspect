@@ -105,7 +105,7 @@ func Claims() Inspector {
 		Spec: Spec{
 			Columns: []render.Column{
 				{Header: "CLAIM", Min: 12, Truncate: render.TruncateMiddle},
-				{Header: "ALLOCATED", Min: 9},
+				{Header: "ALLOCATED", Min: 9, Tone: claimAllocationTone},
 				{Header: "DEVICES", Min: 7},
 				{Header: "NODE", Min: 8},
 				{Header: "USED BY", Min: 10},
@@ -238,4 +238,14 @@ func dash(s string) string {
 		return "-"
 	}
 	return s
+}
+
+func claimAllocationTone(s string) render.Tone {
+	switch s {
+	case "yes":
+		return render.Blue
+	case "no":
+		return render.Yellow
+	}
+	return render.Neutral
 }

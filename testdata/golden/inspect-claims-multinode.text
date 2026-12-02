@@ -1,6 +1,6 @@
 ═══ ResourceClaims ═══
 
-demo/pair-a → pod pair-pod
+demo/pair-a [allocated] → pod pair-pod
   gpu
     a-gpu-0  gpu.example.com
     NUMA 0,1,2,3  pcieRoot pci0000:00

@@ -20,19 +20,19 @@ func TestClaimsExactLayout(t *testing.T) {
 	want := strings.Join([]string{
 		"═══ ResourceClaims ═══",
 		"",
-		"demo/broken → no pods",
+		"demo/broken [allocated] → no pods",
 		"  gpu",
 		"    ! gpu.example.com/gpu-9 not found in ResourceSlices (pool node-a.example.com)",
 		"",
-		"demo/pending → pending (not allocated)",
+		"demo/pending [pending] → not allocated",
 		"",
-		"demo/shared-gpu → pod virt-launcher-vm1-abcde (VM vm1)",
+		"demo/shared-gpu [allocated] → pod virt-launcher-vm1-abcde (VM vm1)",
 		"  gpu",
 		"    gpu-0  gpu.example.com",
 		"    NUMA 0  pcieRoot pci0000:00",
 		"    node node-a.example.com",
 		"",
-		"demo/web-0-gpu-xyz12 → pod web-0",
+		"demo/web-0-gpu-xyz12 [allocated] → pod web-0",
 		"  gpu",
 		"    gpu-1  gpu.example.com",
 		"    NUMA 1  pcieRoot pci0000:80",
@@ -147,7 +147,7 @@ func TestClaimsSeveralPodsAndNumaSets(t *testing.T) {
 	// "other" is only in reservedFor and matches no collected pod: a stale
 	// reservation, shown as a warning rather than as a user.
 	for _, want := range []string{
-		"demo/shared-gpu → pod virt-launcher-vm1-abcde (VM vm1)",
+		"demo/shared-gpu [allocated] → pod virt-launcher-vm1-abcde (VM vm1)",
 		"  ! stale reservation: reservedFor entries match no collected pod: other",
 	} {
 		if !hasLine(got, want) {
@@ -167,7 +167,7 @@ func TestClaimsPodsAndVMIUnavailableInWords(t *testing.T) {
 	snap.Collection["virtualmachineinstances"] = model.CollectionStatus{State: model.StateNotFound, Reason: "kubevirt.io/v1 not served"}
 	got := claimsOut(t, snap)
 	for _, want := range []string{
-		"demo/shared-gpu → pods unavailable",
+		"demo/shared-gpu [allocated] → pods unavailable",
 		"? pods unavailable: forbidden: cannot list pods",
 	} {
 		if !hasLine(got, want) {

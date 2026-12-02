@@ -73,13 +73,15 @@ const Info model.Status = "info"
 func (p *Printer) Marker(s model.Status) Span {
 	switch s {
 	case model.StatusPass:
-		return p.sgr("32", "✓")
+		return p.Tint(Green, "✓")
 	case model.StatusWarn:
-		return p.sgr("33", "!")
+		return p.Tint(Yellow, "!")
 	case model.StatusFail:
-		return p.sgr("31", "✗")
+		return p.Tint(Red, "✗")
 	case model.StatusError:
-		return p.sgr("31", "E")
+		return p.Tint(Red, "E")
+	case model.StatusUnavailable:
+		return p.Tint(Yellow, "?")
 	case Info:
 		return p.sgr("2", "·")
 	}
