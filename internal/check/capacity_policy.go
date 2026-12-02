@@ -63,7 +63,7 @@ func capacityPolicyFinding(c resourcev1.ResourceClaim, r resourcev1.DeviceReques
 			}
 		}
 	}
-	return &finding{status: model.StatusWarn, kind: model.KindCapacity, reason: fmt.Sprintf("claim %s/%s request %s device %s capacity %s recorded %s %s: %s; slice %s; allocationTimestamp %s; slice CreationTimestamp %s%s; historical policy unknown", c.Namespace, c.Name, r.Request, devName(r), name, value.String(), verdict, comparison, slice, allocated, created, chronology)}
+	return &finding{status: model.StatusWarn, kind: model.KindCapacityPolicy, head: fmt.Sprintf("%s recorded %s: %s", name, value.String(), comparison), items: []string{fmt.Sprintf("slice %s; allocated %s; slice created %s%s", slice, allocated, created, chronology)}, reason: fmt.Sprintf("claim %s/%s request %s device %s capacity %s recorded %s %s: %s; slice %s; allocationTimestamp %s; slice CreationTimestamp %s%s; historical policy unknown", c.Namespace, c.Name, r.Request, devName(r), name, value.String(), verdict, comparison, slice, allocated, created, chronology)}
 }
 
 // An empty result means this mode explains both consumption and policy membership.

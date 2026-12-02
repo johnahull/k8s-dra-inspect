@@ -526,6 +526,8 @@ ResourceSlice policy and matching claim request when available. Omitted
 capacities use the current default, or full capacity without a default;
 explicit requests follow valid-values and range-step rounding. Conflicts warn
 and identify the claim, device, capacity, current slice and available timestamps.
+Default text groups repeated policy warnings per device; table output summarizes
+them. Use `-o json` for full claim-level policy and timestamp details.
 Historical policy is unknown: an allocation preceding the current slice may
 reflect policy drift rather than an invalid original allocation.
 

@@ -1,8 +1,10 @@
 package view
 
 import (
+	"fmt"
 	"maps"
 	"slices"
+	"strings"
 
 	"github.com/johnahull/k8s-dra-inspect/internal/model"
 	"github.com/johnahull/k8s-dra-inspect/internal/render"
@@ -28,7 +30,30 @@ func Capacity(p *render.Printer, _ model.Snapshot, results []model.Result) {
 		for _, by := range detail[[]string](d, r, "allocatedBy") {
 			p.Line(2, "used by %s", by)
 		}
-		if notes(p, 2, r, nil) == 0 {
+		policy := map[string]int{}
+		contexts := map[string]bool{}
+		count := 0
+		for _, f := range r.Findings {
+			if f.Kind == model.KindCapacityPolicy {
+				policy[f.Head]++
+				count++
+				for _, context := range f.Items {
+					contexts[context] = true
+				}
+			}
+		}
+		if count > 0 {
+			p.Note(2, model.StatusWarn, fmt.Sprintf("%d current-policy comparisons need attention; historical policy unknown", count))
+			for _, summary := range slices.Sorted(maps.Keys(policy)) {
+				p.Prose(4, 2, fmt.Sprintf("%s (%s)", summary, model.Plural(policy[summary], "allocation record", "allocation records")))
+			}
+			contextKeys := slices.Sorted(maps.Keys(contexts))
+			if len(contextKeys) == 1 && !strings.Contains(contextKeys[0], "unavailable") {
+				p.Prose(4, 2, contextKeys[0])
+			}
+			p.Line(4, "Claim and timing details: -o json")
+		}
+		if notes(p, 2, r, nil, model.KindCapacityPolicy) == 0 {
 			if len(caps) > 0 {
 				p.Note(2, model.StatusPass, "within published capacity")
 			} else {
