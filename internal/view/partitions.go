@@ -50,6 +50,7 @@ func Partitions(p *render.Printer, _ model.Snapshot, results []model.Result) {
 		}
 		offered := []string{}
 		dynamic := false
+		visible := []analyze.PartitionDevice{}
 		for _, d := range g.Devices {
 			if d.Profile != "" {
 				offered = append(offered, d.Profile)
@@ -60,7 +61,14 @@ func Partitions(p *render.Printer, _ model.Snapshot, results []model.Result) {
 					continue
 				}
 			}
-			p.Line(6, "├─ %s: %s %s", d.Name, d.Kind, d.Profile)
+			visible = append(visible, d)
+		}
+		for i, d := range visible {
+			last := i == len(visible)-1
+			trunk := p.Trunk(last)
+			p.Line(6, "%s%s: %s %s", p.Branch(last), d.Name, d.Kind, d.Profile)
+			children := len(d.Allocations) + len(d.Taints) + len(d.RemainingCapacity)
+			child := 0
 			legend := 0
 			for _, a := range d.Allocations {
 				label := "admin"
@@ -68,16 +76,20 @@ func Partitions(p *render.Printer, _ model.Snapshot, results []model.Result) {
 					legend++
 					label = fmt.Sprint(legend)
 				}
-				p.Line(8, "%s → claim %s request %s (dedicated=%t)", label, a.Claim, a.Request, a.Dedicated)
-				for _, pod := range a.Pods {
-					p.Line(10, "└─ Pod %s", pod)
+				child++
+				lastChild := child == children
+				p.Line(6, "%s%s%s → claim %s request %s (dedicated=%t)", trunk, p.Branch(lastChild), label, a.Claim, a.Request, a.Dedicated)
+				for j, pod := range a.Pods {
+					p.Line(6, "%s%s%sPod %s", trunk, p.Trunk(lastChild), p.Branch(j == len(a.Pods)-1), pod)
 				}
 			}
 			for _, t := range d.Taints {
-				p.Line(8, "taint: %s", t.String())
+				child++
+				p.Line(6, "%s%staint: %s", trunk, p.Branch(child == children), t.String())
 			}
 			for _, k := range slices.Sorted(maps.Keys(d.RemainingCapacity)) {
-				p.Line(8, "consumable share capacity %s remaining %s", k, d.RemainingCapacity[k])
+				child++
+				p.Line(6, "%s%sconsumable share capacity %s remaining %s", trunk, p.Branch(child == children), k, d.RemainingCapacity[k])
 			}
 		}
 		if g.State == "unallocated" || dynamic {

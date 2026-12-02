@@ -8,8 +8,8 @@ node-a
       CPX/NPS1 [1][1][1][1][·][·][·][·]
         · free; numbers identify allocations, not physical partition IDs
       ├─ offered-cpx: amd-synthetic CPX/NPS1
-        1 → claim demo/first request gpu (dedicated=false)
-      ├─ offered-dpx: amd-synthetic DPX/NPS1
+      │  └─ 1 → claim demo/first request gpu (dedicated=false)
+      └─ offered-dpx: amd-synthetic DPX/NPS1
 
 node-b
   └─ gpu.nvidia.com/node-b

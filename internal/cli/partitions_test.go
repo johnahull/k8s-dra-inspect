@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	corev1 "k8s.io/api/core/v1"
 	resourcev1 "k8s.io/api/resource/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	"k8s.io/utils/ptr"
@@ -17,6 +18,32 @@ import (
 	"github.com/johnahull/k8s-dra-inspect/internal/snapshot"
 	"github.com/johnahull/k8s-dra-inspect/internal/testutil"
 )
+
+func TestPartitionsTreeAttachesTaintsToDevice(t *testing.T) {
+	s := testutil.PartitionFixture()
+	for i := range s.ResourceSlices[0].Spec.Devices {
+		s.ResourceSlices[0].Spec.Devices[i].Taints = []resourcev1.DeviceTaint{{Key: "gpu.amd.com/memory-partition-conflict", Value: "nps1", Effect: resourcev1.DeviceTaintEffectNoExecute}}
+	}
+	for _, name := range []string{"app-a", "app-b"} {
+		s.Pods = append(s.Pods, model.PodRef{Namespace: "demo", Name: name, ResourceClaims: []corev1.PodResourceClaim{{Name: "gpu", ResourceClaimName: ptr.To("first")}}})
+	}
+	out, code := inspectRun(t, s, "partitions", "-o", "text")
+	if code != 0 {
+		t.Fatalf("%d %s", code, out)
+	}
+	for _, want := range []string{
+		"      ├─ offered-cpx: amd-synthetic CPX/NPS1",
+		"      │  ├─ 1 → claim demo/first",
+		"      │  │  ├─ Pod demo/app-a",
+		"      │  │  └─ Pod demo/app-b",
+		"      │  └─ taint: gpu.amd.com/memory-partition-conflict=nps1:NoExecute",
+		"      └─ offered-dpx: amd-synthetic DPX/NPS1\n         └─ taint:",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q:\n%s", want, out)
+		}
+	}
+}
 
 func TestPartitionsGolden(t *testing.T) {
 	s := testutil.PartitionFixture()

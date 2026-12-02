@@ -133,6 +133,23 @@ inventory, capacity dimensions and coverage. Slot labels identify allocations,
 not physical hardware partition IDs. Diagrams are bounded; large capacities
 use numeric summaries.
 
+Each `GPU` block groups one published GPU identity within its node scope,
+driver and pool. Profile entries beneath it are offered configurations of that
+GPU, not additional GPUs. Child connectors attach claims, Pods and taints to
+their owning entry. A taint applies only to that device/profile, not subsequent
+siblings or everything printed below it:
+
+```text
+├─ gpu-1-cpx-nps4: amd-synthetic CPX/NPS4
+│  └─ taint: gpu.amd.com/memory-partition-conflict=nps1:NoExecute
+└─ gpu-1-dpx-nps1: amd-synthetic DPX/NPS1
+   └─ 1 → claim team-a/gpu-claim
+      └─ Pod team-a/gpu-pod
+```
+
+In `[1][2][·][·]`, numbers refer to allocation legend entries and `·` denotes
+free logical capacity. They are not hardware partition IDs.
+
 ```bash
 dra-inspect inspect partitions
 dra-inspect inspect partitions -n team-a -o json
