@@ -1,5 +1,5 @@
 // Package host reads node files below a root (default "/") into evidence for
-// the cpupinning and vfio checks. It only reads: no writes, no exec, no /proc.
+// the cpupinning, vfio and partition checks. It only reads: no writes, no exec, no /proc.
 package host
 
 import (
@@ -20,6 +20,7 @@ const Name = "host"
 
 // Version is the evidence schema version written; MinVersion is the oldest
 // readable one (version 1 has no container cpusets and no PCI classes).
+// Optional AMD partition observations do not change existing version 2 fields.
 const (
 	Version    = 2
 	MinVersion = 1
@@ -33,12 +34,13 @@ type Config struct {
 
 // PCIDevice is one PCI function.
 type PCIDevice struct {
-	NUMANode   int    `json:"numaNode"` // -1 when unknown
-	Driver     string `json:"driver"`
-	IOMMUGroup string `json:"iommuGroup"`
-	Vendor     string `json:"vendor"`
-	Device     string `json:"device"`
-	Class      string `json:"class,omitempty"` // 6 hex digits, e.g. 030000
+	NUMANode     int           `json:"numaNode"` // -1 when unknown
+	Driver       string        `json:"driver"`
+	IOMMUGroup   string        `json:"iommuGroup"`
+	Vendor       string        `json:"vendor"`
+	Device       string        `json:"device"`
+	Class        string        `json:"class,omitempty"` // 6 hex digits, e.g. 030000
+	AMDPartition *AMDPartition `json:"amdPartition,omitempty"`
 }
 
 // CDISpec keeps only kind, device names and counts of one CDI spec file.
@@ -119,6 +121,7 @@ func (a *Adapter) Collect(ctx context.Context) (model.Evidence, error) {
 		}
 	}
 	a.collectPCI(&ev)
+	a.collectAMDPartitions(&ev)
 	a.collectCgroups(&ev)
 	groups, gents := a.scan(filepath.Join(r, "sys/kernel/iommu_groups"))
 	for _, g := range gents {

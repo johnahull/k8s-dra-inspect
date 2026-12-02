@@ -1,0 +1,11 @@
+═══ GPU Partition Check ═══
+
+demo/partition-consumer
+  request gpu: gpu.amd.com/node-a.example.com/virtual-dpx-nps2
+  node: node-a.example.com, BDF: 0000:1b:00.0
+  ✓ compute: allocated DPX, observed DPX
+  ✓ memory: allocated NPS2, observed NPS2
+  hive 42 memory: fail (coverage complete: yes)
+    ✓ 0000:1b:00.0: observed NPS2
+    ✗ 0000:2b:00.0: observed NPS1 (expected NPS2, observed NPS1)
+  · observed at collection time; allocation does not prove hardware preparation has completed

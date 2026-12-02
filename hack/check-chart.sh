@@ -70,7 +70,7 @@ for kind in ("ClusterRole", "Role"):
 
 ALLOWED = {"ServiceAccount", "ClusterRole", "ClusterRoleBinding", "Role", "RoleBinding", "Job"}
 BAD_KEYS = {"hostPath", "hostNetwork", "hostPID", "hostIPC", "hostPort", "privileged"}
-FORBID_ARGS = ["--host-root", "--node-name", "cpupinning", "vfio", "report support", "--with-adapters"]
+FORBID_ARGS = ["--host-root", "--node-name", "cpupinning", "vfio", "partition", "report support", "--with-adapters"]
 DEFAULT_ARGS = ["report", "cluster", "-o", "json", "--timeout", "60s"]
 REL, RELNS, SA_DEFAULT = "rel", "relns", "rel-dra-inspect"
 CHART_LABELS = {"app.kubernetes.io/name": "dra-inspect", "app.kubernetes.io/instance": REL}

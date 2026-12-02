@@ -1,0 +1,1 @@
+UNAVAILABLE: check.partition demo/partition-consumer/gpu:gpu.amd.com/node-a.example.com/virtual-dpx-nps2: 0000:1b:00.0: no host evidence in snapshot; run on the node (allocated DPX/NPS2)

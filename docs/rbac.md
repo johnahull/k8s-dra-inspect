@@ -3,6 +3,16 @@
 dra-inspect is read-only: every rule below grants only `get` and `list`. No
 profile grants a mutating verb or `pods/exec`.
 
+`check partition` uses these existing get/list permissions for ResourceClaims,
+ResourceSlices and Pods (to resolve a Pod target). Nodes are needed when a
+device uses a node selector rather than a named node, or the allocation has a
+node selector to validate against the resolved node. It reads observed AMD
+modes and hive membership from the local node filesystem through the host
+adapter, not the Kubernetes API. No extra RBAC is needed. With the namespace
+profile's ResourceSlice access unavailable, it cannot verify an allocated
+profile and reports unavailable. The command does not depend on masked
+outside-namespace allocations or list vendor CRDs.
+
 The Helm chart in `deploy/helm/dra-inspect` renders exactly the rules in the
 YAML blocks below (the KubeVirt rule only with `rbac.kubevirt=true`), and CI
 (`hack/check-chart.sh`) fails if they drift.

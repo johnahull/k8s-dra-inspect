@@ -1,0 +1,1 @@
+UNAVAILABLE: check.partition demo/partition-consumer: claim is not allocated

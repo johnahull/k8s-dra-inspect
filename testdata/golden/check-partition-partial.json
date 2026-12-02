@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "dra-inspect/v1alpha1",
+  "generatedAt": "2026-03-04T05:06:07Z",
+  "source": "snapshot",
+  "results": [
+    {
+      "check": "check.partition",
+      "status": "unavailable",
+      "subject": "demo/partition-consumer/gpu:gpu.amd.com/node-a.example.com/virtual-dpx-nps2",
+      "details": {
+        "bdf": "0000:1b:00.0",
+        "claim": "demo/partition-consumer",
+        "compute": {
+          "expected": "DPX",
+          "attribute": "computePartition",
+          "observed": "DPX",
+          "status": "pass"
+        },
+        "device": "virtual-dpx-nps2",
+        "driver": "gpu.amd.com",
+        "hive": {
+          "id": "42",
+          "peers": [
+            {
+              "bdf": "0000:1b:00.0",
+              "memory": {
+                "expected": "NPS2",
+                "attribute": "memoryPartition",
+                "observed": "NPS2",
+                "status": "pass"
+              }
+            },
+            {
+              "bdf": "0000:2b:00.0",
+              "memory": {
+                "expected": "NPS2",
+                "attribute": "memoryPartition",
+                "status": "unavailable",
+                "reason": "sysfs value is missing or unreadable"
+              }
+            }
+          ],
+          "status": "unavailable",
+          "complete": false,
+          "reason": "0000:2b:00.0: sysfs value is missing or unreadable"
+        },
+        "memory": {
+          "expected": "NPS2",
+          "attribute": "memoryPartition",
+          "observed": "NPS2",
+          "status": "pass"
+        },
+        "nodeName": "node-a.example.com",
+        "note": "observed at collection time; allocation does not prove hardware preparation has completed",
+        "pool": "node-a.example.com",
+        "profile": {
+          "compute": {
+            "value": "DPX",
+            "key": "computePartition"
+          },
+          "memory": {
+            "value": "NPS2",
+            "key": "memoryPartition"
+          },
+          "pci": {
+            "value": "0000:1b:00.0",
+            "key": "resource.kubernetes.io/pciBusID"
+          }
+        },
+        "reason": "0000:1b:00.0: allocated DPX/NPS2, observed DPX/NPS2; hive memory unavailable; hive: 0000:2b:00.0: sysfs value is missing or unreadable",
+        "request": "gpu",
+        "summary": "0000:1b:00.0: allocated DPX/NPS2, observed DPX/NPS2; hive memory unavailable"
+      }
+    }
+  ]
+}

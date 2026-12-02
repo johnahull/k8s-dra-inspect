@@ -20,6 +20,37 @@ with netavark. Nothing in this repository claims it was run.
 Related: [README](../README.md), [RBAC reference](rbac.md),
 [migration guide](migration-from-dra-verify.md).
 
+## AMD MI300X partition acceptance (not run)
+
+This separate acceptance check uses an existing prepared AMD allocation on its
+GPU node. It requires read access to the claim, its ResourceSlice and local
+sysfs. Do not create workloads, change modes, restart drivers or exec into Pods.
+
+1. Record the binary commit, Kubernetes node name, selected claim/Pod and its
+   allocation's driver/pool/device. Resolve that exact device in the current,
+   complete, valid ResourceSlice pool; record its profile attributes and BDF.
+2. For a prepared DPX/NPS2 allocation at `0000:1b:00.0`, independently read
+   `/sys/bus/pci/devices/0000:1b:00.0/current_compute_partition` and
+   `current_memory_partition`. Expect `DPX` and `NPS2`.
+3. Enumerate that device's `xgmi_hive_info/node*` links and numeric hive ID.
+   Resolve the links to actual BDFs (node numbers are not GPU indices). Read
+   `current_memory_partition` on each hive member; all must report `NPS2`.
+   Do not require compute modes on unallocated peers to match.
+4. Run `dra-inspect check partition NAMESPACE/CLAIM --node-name NODE` in text,
+   table and JSON, then use the consuming Pod as the target. Expect local
+   compute/memory matches and complete hive memory coverage. The verdict must
+   reflect the readings, not just advertised attributes.
+5. Capture with `snapshot capture --with-adapters --node-name NODE -f gpu.json`.
+   Replay `check partition NAMESPACE/CLAIM --from gpu.json` on another machine;
+   compare result details. The replay must not read that machine's sysfs.
+6. Test off-node evidence, absent values, peer mismatches, incomplete hive
+   membership and preparation transitions using synthetic fixtures only.
+   Unavailable exits 3 with `--strict`; any proven mismatch exits 1.
+
+Archive results with collection time and note any preparation/reconfiguration
+in progress. A pass is a snapshot observation, not an atomic readiness proof or
+verification of the driver's broader node-wide reload convergence.
+
 ## Goals
 
 1. **In-cluster auth fallback.** The Job runs with no kubeconfig and must fall

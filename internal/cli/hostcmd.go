@@ -92,14 +92,29 @@ sudo. Evidence is redacted by the collector: CDI specs keep only kind, device
 names and counts. The only node identity stored is the resolved cluster node
 name: --node-name, else $NODE_NAME, else the OS hostname as a last resort. In a
 Job or Pod, set --node-name or $NODE_NAME from the downward API
-(spec.nodeName); the hostname there is the pod's, not the node's.
+(spec.nodeName); the hostname there is the pod's, not the node's.`
 
-cdiPresent is informational: it reports whether a CDI spec lists the device
-and never changes the status.`
+const partitionHelp = `Compare an allocated AMD GPU profile with observed compute and memory modes.
+
+POD|CLAIM is a name or namespace/name; -n scopes a bare name. A name matching
+both a Pod and a claim in one namespace checks their union; ambiguous names
+across namespaces require qualification. Unresolved Pod claims are unavailable.
+
+ResourceSlice profiles are expectations, not proof of active hardware state.
+Compute is checked on the allocated PCI BDF. Memory observations remain per GPU;
+today's AMD check verifies all members of that GPU's actual hive. Missing hive
+membership or an unreadable peer prevents full verification. A known mismatch
+still fails even when another comparison is unavailable. Non-hive GPUs cannot
+be fully verified by this version. Administrative access is not a profile
+configuration obligation and is reported as unavailable.
+
+A mismatch means the observed modes differ at collection time. Allocation does
+not prove hardware preparation has completed, and readings are not atomic.
+Only AMD gpu.amd.com readback is supported; NVIDIA MIG readback is deferred.`
 
 func addHostChecks(parent *cobra.Command, opts *Options, d Deps) {
 	var root, nodeName string
-	add := func(use, short string, text textView, args cobra.PositionalArgs, build func(args []string) check.Check) {
+	add := func(use, short string, text textView, args cobra.PositionalArgs, build func(args []string) check.Check) *cobra.Command {
 		cmd := &cobra.Command{
 			Use: use, Short: short, Long: short + "\n\n" + hostHelp, Args: args,
 			RunE: func(cmd *cobra.Command, args []string) error {
@@ -122,9 +137,14 @@ func addHostChecks(parent *cobra.Command, opts *Options, d Deps) {
 		cmd.Flags().StringVar(&root, "host-root", "/", "root of the node filesystem to read (live runs only)")
 		cmd.Flags().StringVar(&nodeName, "node-name", "", "cluster node name of this host (default $NODE_NAME, then the hostname; live runs only)")
 		parent.AddCommand(cmd)
+		return cmd
 	}
 	add("cpupinning POD", "Compare a pod's pinned CPUs with its devices' NUMA nodes (host evidence)", view.CPUPinning, cobra.ExactArgs(1),
 		func(args []string) check.Check { return check.CPUPinning(args[0], opts.Namespace) })
-	add("vfio", "Check allocated PCI devices for vfio-pci binding and IOMMU groups (host evidence)", view.VFIO, cobra.NoArgs,
+	vfio := add("vfio", "Check allocated PCI devices for vfio-pci binding and IOMMU groups (host evidence)", view.VFIO, cobra.NoArgs,
 		func([]string) check.Check { return check.VFIO() })
+	vfio.Long += "\n\ncdiPresent is informational: it reports whether a CDI spec lists the device and never changes the status."
+	partition := add("partition POD|CLAIM", "Compare an allocated GPU profile with active modes (host evidence)", view.Partition, cobra.ExactArgs(1),
+		func(args []string) check.Check { return check.Partition(args[0], opts.Namespace) })
+	partition.Long = partitionHelp + "\n\n" + hostHelp
 }
