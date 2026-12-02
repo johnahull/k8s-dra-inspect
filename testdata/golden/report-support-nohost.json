@@ -294,9 +294,58 @@
     {
       "check": "check.capacity",
       "status": "pass",
-      "subject": "",
+      "subject": "gpu.example.com/node-a.example.com/gpu-0",
       "details": {
-        "reason": "no consumable capacity allocated"
+        "accountingComplete": true,
+        "allocatedBy": [
+          "demo/claim-ok",
+          "demo/generated-partitions"
+        ],
+        "allocationType": "whole-device",
+        "capacities": {},
+        "summary": "whole device allocated (non-shareable)"
+      }
+    },
+    {
+      "check": "check.capacity",
+      "status": "pass",
+      "subject": "gpu.example.com/node-a.example.com/gpu-2",
+      "details": {
+        "accountingComplete": true,
+        "allocatedBy": [
+          "demo/claim-ok"
+        ],
+        "allocationType": "whole-device",
+        "capacities": {},
+        "summary": "whole device allocated (non-shareable)"
+      }
+    },
+    {
+      "check": "check.capacity",
+      "status": "pass",
+      "subject": "gpu.example.com/node-a.example.com/nic-0",
+      "details": {
+        "accountingComplete": true,
+        "allocatedBy": [
+          "demo/claim-ok"
+        ],
+        "allocationType": "whole-device",
+        "capacities": {},
+        "summary": "whole device allocated (non-shareable)"
+      }
+    },
+    {
+      "check": "check.capacity",
+      "status": "pass",
+      "subject": "gpu.example.com/node-b.example.com/gpu-b0",
+      "details": {
+        "accountingComplete": true,
+        "allocatedBy": [
+          "demo/claim-b"
+        ],
+        "allocationType": "whole-device",
+        "capacities": {},
+        "summary": "whole device allocated (non-shareable)"
       }
     },
     {

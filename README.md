@@ -46,6 +46,18 @@ selection, node scope, and allocation accounting. New capabilities should get
 their own typed decoder when a concrete inspector needs them. Extensions do not
 collect host data or vendor CRDs or parse opaque claim parameters/status data.
 
+`check capacity` reports allocated whole devices alongside consumable-capacity
+allocations. Whole-device rows carry `allocationType: whole-device` and empty
+`capacities`; published memory is not fabricated as consumed memory. Empty
+consumption on a shareable device with published capacities warns and sets
+`accountingComplete: false`. Existing numeric `remaining` values always remain
+published minus recorded consumption; when accounting is incomplete they do not
+establish actual available capacity. Results cover collected allocations; with
+`-n`, masked outside-namespace allocations still contribute to accounting.
+Unallocated synthetic devices are omitted. Administrative
+empty-consumption references do not imply ownership. Duplicate whole-device
+ownership is not validated.
+
 ```text
 dra-inspect inspect slices | topology [--compact] | drivers [--attributes]
 dra-inspect inspect attributes [--topology] [--include-capacity]

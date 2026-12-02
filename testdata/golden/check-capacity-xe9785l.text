@@ -1,4 +1,4 @@
-═══ Consumable Capacity ═══
+═══ Device Capacity ═══
 
 dra.cpu/node-a.example.com/cpudevnuma001
   dra.cpu/cpu: 32 of 32 consumed (remaining 0)
@@ -29,3 +29,33 @@ dra.memory/node-a.example.com/memory-t5wtkl
   size: 396276768Ki of 396276768Ki consumed (remaining 0)
   used by default/vm-final-all
   ✓ within published capacity
+
+gpu.amd.com/node-a.example.com/gpu-vfio-0
+  whole device allocated (non-shareable)
+  used by default/vm-final-all
+  · allocation observed in collected claims
+
+gpu.amd.com/node-a.example.com/gpu-vfio-1
+  whole device allocated (non-shareable)
+  used by default/vm-final-all
+  · allocation observed in collected claims
+
+gpu.amd.com/node-a.example.com/gpu-vfio-7
+  whole device allocated (non-shareable)
+  used by default/vm-final-all
+  · allocation observed in collected claims
+
+sriovnetwork.k8snetworkplumbingwg.io/node-a.example.com/0001-07-00-3
+  whole device allocated (non-shareable)
+  used by default/vm-final-all
+  · allocation observed in collected claims
+
+sriovnetwork.k8snetworkplumbingwg.io/node-a.example.com/0001-07-00-4
+  whole device allocated (non-shareable)
+  used by default/vm-final-all
+  · allocation observed in collected claims
+
+sriovnetwork.k8snetworkplumbingwg.io/node-a.example.com/0001-07-00-5
+  whole device allocated (non-shareable)
+  used by default/vm-final-all
+  · allocation observed in collected claims

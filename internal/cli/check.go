@@ -42,7 +42,15 @@ are reported as unavailable.
 A claim's status is the worst of its findings, in this order:
 error > fail > unavailable > warn > pass.`
 
-const capacityHelp = `Check consumable-capacity allocations against published capacity.
+const capacityHelp = `Report allocated whole devices and check recorded consumable capacity.
+
+Only allocated devices are listed. Whole-device allocations have no invented
+consumable quantities. Missing consumption on a shareable device with capacities
+warns; numeric remaining values then describe recorded consumption only.
+Results cover collected allocations, not proof of global exclusivity. With -n,
+masked outside-namespace allocations still contribute to accounting.
+Empty administrative-access allocations are excluded. Duplicate whole-device
+owners are not validated.
 
 Of a capacity requestPolicy, only the validRange min and max are validated;
 step, validValues and default are not.`
@@ -83,7 +91,7 @@ func addCheckCommands(parent *cobra.Command, opts *Options, d Deps) {
 			return check.Alignment(target, opts.Namespace)
 		})
 	add("counters", "Check shared-counter capacity against allocated claims", "", view.Counters, cobra.NoArgs, func([]string) check.Check { return check.Counters() })
-	add("capacity", "Check consumable-capacity allocations against published capacity", capacityHelp, view.Capacity, cobra.NoArgs, func([]string) check.Check { return check.Capacity() })
+	add("capacity", "Report allocated whole devices and check recorded consumable capacity", capacityHelp, view.Capacity, cobra.NoArgs, func([]string) check.Check { return check.Capacity() })
 	add("topology", "Validate published NUMA and PCIe-root attributes", "", view.CheckTopology, cobra.NoArgs, func([]string) check.Check { return check.Topology() })
 	var noRedactEvents bool
 	why := add("why [CLAIM|pod/POD]", "Explain why a ResourceClaim is pending or a pod is stuck", "", view.Why, cobra.ExactArgs(1), func(args []string) check.Check {

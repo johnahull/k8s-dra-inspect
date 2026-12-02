@@ -6,7 +6,7 @@ inspect.deviceclasses  31    0     0     0            0
 inspect.claims         1     0     0     0            0
 check.alignment        0     1     0     0            0
 check.counters         8     0     0     0            0
-check.capacity         6     0     0     0            0
+check.capacity         12    0     0     0            0
 check.topology         4     0     0     0            0
 
 CHECK            SUBJECT               STATUS  DETAIL

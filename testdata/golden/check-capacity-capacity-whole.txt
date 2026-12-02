@@ -1,0 +1,3 @@
+SUBJECT                                   STATUS  DETAIL
+gpu.example.com/node-a.example.com/cpx-0  pass    memory 12Gi/24Gi
+gpu.example.com/node-a.example.com/spx-0  pass    whole device allocated (non-shareable)

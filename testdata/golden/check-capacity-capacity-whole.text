@@ -1,0 +1,11 @@
+═══ Device Capacity ═══
+
+gpu.example.com/node-a.example.com/cpx-0
+  memory: 12Gi of 24Gi consumed (remaining 12Gi)
+  used by demo/shared
+  ✓ within published capacity
+
+gpu.example.com/node-a.example.com/spx-0
+  whole device allocated (non-shareable)
+  used by demo/whole
+  · allocation observed in collected claims

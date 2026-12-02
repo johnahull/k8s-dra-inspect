@@ -1,4 +1,4 @@
-═══ Consumable Capacity ═══
+═══ Device Capacity ═══
 
 mem.example.com/node-a.example.com/mem-0
   size: 120Gi of 100Gi consumed (remaining -20Gi)

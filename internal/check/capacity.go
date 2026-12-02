@@ -14,13 +14,15 @@ import (
 )
 
 type capDevice struct {
+	kinds    map[string]bool
+	complete bool
 	ref      model.AllocationDevice
 	consumed map[resourcev1.QualifiedName]*resource.Quantity
 	by       map[string]bool
 	fs       []finding
 }
 
-// Capacity verifies consumable-capacity allocations: each consumed value
+// Capacity reports whole-device allocations and verifies recorded consumable capacity: each consumed value
 // must be published by the device and fit within it, as must the per-device
 // sum over every allocated claim. Of the device's requestPolicy only
 // validRange min and max are checked; step, validValues and default are
@@ -38,13 +40,13 @@ func Capacity() Check {
 		devs := map[string]*capDevice{}
 		for _, c := range allocated(snap) {
 			for _, r := range c.Status.Allocation.Devices.Results {
-				if len(r.ConsumedCapacity) == 0 {
+				if len(r.ConsumedCapacity) == 0 && r.AdminAccess != nil && *r.AdminAccess {
 					continue
 				}
 				key := devName(r)
 				d := devs[key]
 				if d == nil {
-					d = &capDevice{ref: idx.Resolve(r.Driver, r.Pool, r.Device), consumed: map[resourcev1.QualifiedName]*resource.Quantity{}, by: map[string]bool{}}
+					d = &capDevice{ref: idx.Resolve(r.Driver, r.Pool, r.Device), consumed: map[resourcev1.QualifiedName]*resource.Quantity{}, by: map[string]bool{}, kinds: map[string]bool{}, complete: true}
 					devs[key] = d
 					switch d.ref.State {
 					case model.DeviceMissing:
@@ -54,6 +56,27 @@ func Capacity() Check {
 					}
 				}
 				d.by[c.Namespace+"/"+c.Name] = true
+				if len(r.ConsumedCapacity) == 0 {
+					kind := "unknown"
+					switch {
+					case d.ref.State != model.DeviceCurrent:
+						d.complete = false
+					case d.ref.Device.AllowMultipleAllocations != nil && *d.ref.Device.AllowMultipleAllocations:
+						kind = "shared"
+						if len(d.ref.Device.Capacity) > 0 {
+							d.complete = false
+							d.fs = append(d.fs, finding{status: model.StatusWarn, kind: model.KindCapacity, reason: fmt.Sprintf("claim %s/%s: consumption not recorded for shareable device %s; numeric totals cover recorded consumption only", c.Namespace, c.Name, key)})
+						}
+					case r.ShareID != nil:
+						d.complete = false
+						d.fs = append(d.fs, finding{status: model.StatusWarn, kind: model.KindInvalid, reason: fmt.Sprintf("claim %s/%s has a share ID but %s is not published as shareable; allocation type is unknown", c.Namespace, c.Name, key)})
+					default:
+						kind = "whole-device"
+					}
+					d.kinds[kind] = true
+					continue
+				}
+				d.kinds["consumable"] = true
 				if d.ref.State == model.DeviceMissing {
 					continue
 				}
@@ -84,7 +107,7 @@ func Capacity() Check {
 			}
 		}
 		if len(devs) == 0 {
-			return single(NameCapacity, model.StatusPass, "", "no consumable capacity allocated")
+			return single(NameCapacity, model.StatusPass, "", "no device allocations to check")
 		}
 		out := make([]model.Result, 0, len(devs))
 		for _, key := range slices.Sorted(maps.Keys(devs)) {
@@ -103,7 +126,31 @@ func Capacity() Check {
 			for _, n := range slices.Sorted(maps.Keys(caps)) {
 				sum = append(sum, fmt.Sprintf("%s %s/%s", n, caps[n]["consumed"], caps[n]["published"]))
 			}
-			det := map[string]any{"summary": strings.Join(sum, ", "), "capacities": caps, "allocatedBy": nonNil(slices.Sorted(maps.Keys(d.by)))}
+			kind := "unknown"
+			if d.kinds["consumable"] {
+				kind = "consumable"
+			} else if len(d.kinds) == 1 {
+				for k := range d.kinds {
+					kind = k
+				}
+			}
+			if len(d.kinds) > 1 && (d.kinds["whole-device"] || d.kinds["unknown"]) {
+				kind = "unknown"
+				d.complete = false
+				d.fs = append(d.fs, finding{status: model.StatusWarn, kind: model.KindInvalid, reason: "inconsistent allocation records; allocation type is unknown"})
+			}
+			summary := strings.Join(sum, ", ")
+			if summary == "" {
+				switch kind {
+				case "whole-device":
+					summary = "whole device allocated (non-shareable)"
+				case "shared":
+					summary = "shared device allocated (no recorded consumable quantities)"
+				default:
+					summary = "device allocated (allocation type unknown)"
+				}
+			}
+			det := map[string]any{"summary": summary, "allocationType": kind, "accountingComplete": d.complete, "capacities": caps, "allocatedBy": nonNil(slices.Sorted(maps.Keys(d.by)))}
 			st := worst(d.fs)
 			res := model.Result{Check: NameCapacity, Status: st, Subject: key, Details: det}
 			if st != model.StatusPass {

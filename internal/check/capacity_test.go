@@ -2,6 +2,8 @@ package check
 
 import (
 	"fmt"
+	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/utils/ptr"
 	"testing"
 
 	resourcev1 "k8s.io/api/resource/v1"
@@ -34,7 +36,96 @@ func memPool(policy map[string]*resourcev1.CapacityRequestPolicy) []resourcev1.R
 }
 
 func TestCapacityNoConsumersIsOnePass(t *testing.T) {
-	wantStatus(t, capOne(t, snapOf(memPool(nil), claim("ns", "c", nil, res("r", "mem")))), model.StatusPass, "no consumable capacity")
+	wantStatus(t, capOne(t, snapOf(memPool(nil))), model.StatusPass, "no device allocations")
+}
+
+func TestCapacityWholeAndShared(t *testing.T) {
+	for _, share := range []*bool{nil, ptr.To(false), ptr.To(true)} {
+		sl := memPool(nil)
+		sl[0].Spec.Devices[0].AllowMultipleAllocations = share
+		r := capOne(t, snapOf(sl, claim("ns", "whole", nil, res("r", "mem"))))
+		if len(r.Details["capacities"].(map[string]map[string]string)) != 0 {
+			t.Fatal("fabricated quantities")
+		}
+		if share != nil && *share {
+			wantStatus(t, r, model.StatusWarn, "not recorded")
+		} else if r.Details["allocationType"] != "whole-device" || r.Status != model.StatusPass {
+			t.Fatalf("%+v", r)
+		}
+	}
+}
+
+func TestCapacityPartialKeepsRecordedRemainder(t *testing.T) {
+	sl := memPool(nil)
+	sl[0].Spec.Devices[0].AllowMultipleAllocations = ptr.To(true)
+	r := capOne(t, snapOf(sl, claim("ns", "a", nil, consumed("mem", map[string]string{"size": "40Gi"})), claim("ns", "b", nil, res("r", "mem"))))
+	wantStatus(t, r, model.StatusWarn, "not recorded")
+	if r.Details["accountingComplete"] != false || r.Details["capacities"].(map[string]map[string]string)["size"]["remaining"] != "60Gi" {
+		t.Fatalf("%+v", r)
+	}
+}
+
+func TestCapacityEmptyAllocationEdges(t *testing.T) {
+	for _, tc := range []struct {
+		name                                          string
+		share, admin, shareID, missing, dimensionless bool
+		kind                                          string
+		status                                        model.Status
+	}{
+		{name: "shared dimensionless", share: true, dimensionless: true, kind: "shared", status: model.StatusPass},
+		{name: "missing", missing: true, kind: "unknown", status: model.StatusFail},
+		{name: "contradictory share", shareID: true, kind: "unknown", status: model.StatusWarn},
+		{name: "admin whole", admin: true, status: model.StatusPass},
+		{name: "admin shared", share: true, admin: true, status: model.StatusPass},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			sl := memPool(nil)
+			sl[0].Spec.Devices[0].AllowMultipleAllocations = ptr.To(tc.share)
+			if tc.dimensionless {
+				sl[0].Spec.Devices[0].Capacity = nil
+			}
+			r := res("r", "mem")
+			r.AdminAccess = ptr.To(tc.admin)
+			if tc.shareID {
+				id := types.UID("share")
+				r.ShareID = &id
+			}
+			if tc.missing {
+				r.Device = "missing"
+			}
+			got := capOne(t, snapOf(sl, claim("ns", "c", nil, r)))
+			if got.Status != tc.status {
+				t.Fatalf("%+v", got)
+			}
+			if tc.admin {
+				if got.Subject != "" {
+					t.Fatal("admin-only allocation counted")
+				}
+				return
+			}
+			if got.Details["allocationType"] != tc.kind {
+				t.Fatalf("%+v", got)
+			}
+			assertFindings(t, got)
+		})
+	}
+}
+
+func TestCapacityWholeDuplicatesDeferredAndStaleUnknown(t *testing.T) {
+	s := snapOf(memPool(nil), claim("ns", "a", nil, res("r", "mem"), res("r", "mem")), claim("ns", "b", nil, res("r", "mem")))
+	got := capOne(t, s)
+	if got.Status != model.StatusPass || len(got.Details["allocatedBy"].([]string)) != 2 {
+		t.Fatalf("%+v", got)
+	}
+	old := s.ResourceSlices[0].DeepCopy()
+	old.Name = "old"
+	s.ResourceSlices[0].Spec.Pool.Generation = 2
+	s.ResourceSlices[0].Spec.Devices = nil
+	s.ResourceSlices = append(s.ResourceSlices, *old)
+	got = capOne(t, s)
+	if got.Status != model.StatusWarn || got.Details["allocationType"] != "unknown" {
+		t.Fatalf("%+v", got)
+	}
 }
 
 func TestCapacityWithinPublishedPasses(t *testing.T) {
